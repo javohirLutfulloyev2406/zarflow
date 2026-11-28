@@ -10,6 +10,13 @@ import "@fontsource/inter/600.css";
 import "./styles/index.css";
 
 import { App } from "./App";
+import { readCachedThemePreference, readTelegramColorScheme, resolveTheme } from "./telegram/themePreference";
+
+// Applied before the first paint so there is no light/dark flash on boot.
+document.documentElement.dataset.theme = resolveTheme(
+  readCachedThemePreference(),
+  readTelegramColorScheme() === "dark",
+);
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

@@ -87,7 +87,7 @@ class UserProfilesServiceTest {
                 .thenThrow(new ObjectOptimisticLockingFailureException(User.class, userId));
 
         assertThatThrownBy(() -> service.updateSettings(
-                userId, new UserProfiles.SettingsUpdate("ru", "Asia/Tashkent", null)))
+                userId, new UserProfiles.SettingsUpdate("ru", "Asia/Tashkent", null, ThemePreference.AUTO)))
                 .isInstanceOf(ConflictException.class)
                 .extracting(ex -> ((ConflictException) ex).getErrorCode())
                 .isEqualTo("user.concurrent_update");

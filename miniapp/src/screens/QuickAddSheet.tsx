@@ -140,7 +140,7 @@ export function QuickAddSheet({
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/50" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-navy-800 p-5 text-ivory-50"
+        className="flex max-h-[90vh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-raised p-5 text-fg"
         onClick={(event) => event.stopPropagation()}
       >
         {!editing && (
@@ -154,7 +154,7 @@ export function QuickAddSheet({
                   setCategoryId(null);
                 }}
                 className={`flex-1 rounded-full py-2 text-sm font-medium ${
-                  tab === t ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                  tab === t ? "bg-selected text-on-selected" : "bg-surface text-muted"
                 }`}
               >
                 {t === "EXPENSE" ? dictionary.quickAdd.tabExpense : t === "INCOME" ? dictionary.quickAdd.tabIncome : dictionary.quickAdd.tabTransfer}
@@ -173,7 +173,7 @@ export function QuickAddSheet({
               key={key}
               type="button"
               onClick={() => pressKey(key)}
-              className="rounded-xl bg-navy-900 py-3 text-lg font-medium text-ivory-50"
+              className="rounded-xl bg-surface py-3 text-lg font-medium text-fg"
             >
               {key === "back" ? "⌫" : key}
             </button>
@@ -183,7 +183,7 @@ export function QuickAddSheet({
         {tab === "TRANSFER" ? (
           <>
             <div>
-              <p className="mb-1 text-xs text-slate-400">{dictionary.quickAdd.fromAccountLabel}</p>
+              <p className="mb-1 text-xs text-muted">{dictionary.quickAdd.fromAccountLabel}</p>
               <div className="flex flex-wrap gap-2">
                 {accounts.map((account) => (
                   <button
@@ -191,7 +191,7 @@ export function QuickAddSheet({
                     type="button"
                     onClick={() => setAccountId(account.id)}
                     className={`rounded-full px-3 py-1 text-sm ${
-                      effectiveAccountId === account.id ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                      effectiveAccountId === account.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                     }`}
                   >
                     {account.name}
@@ -200,7 +200,7 @@ export function QuickAddSheet({
               </div>
             </div>
             <div>
-              <p className="mb-1 text-xs text-slate-400">{dictionary.quickAdd.toAccountLabel}</p>
+              <p className="mb-1 text-xs text-muted">{dictionary.quickAdd.toAccountLabel}</p>
               <div className="flex flex-wrap gap-2">
                 {accounts
                   .filter((account) => account.id !== effectiveAccountId)
@@ -210,7 +210,7 @@ export function QuickAddSheet({
                       type="button"
                       onClick={() => setToAccountId(account.id)}
                       className={`rounded-full px-3 py-1 text-sm ${
-                        effectiveToAccountId === account.id ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                        effectiveToAccountId === account.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                       }`}
                     >
                       {account.name}
@@ -222,7 +222,7 @@ export function QuickAddSheet({
         ) : (
           <>
             <div>
-              <p className="mb-1 text-xs text-slate-400">{dictionary.quickAdd.categoriesTitle}</p>
+              <p className="mb-1 text-xs text-muted">{dictionary.quickAdd.categoriesTitle}</p>
               <div className="grid grid-cols-3 gap-2">
                 {(showAllCategories ? relevantCategories : topCategories).map((category) => (
                   <button
@@ -230,7 +230,7 @@ export function QuickAddSheet({
                     type="button"
                     onClick={() => selectCategory(category)}
                     className={`rounded-xl px-2 py-2 text-center text-xs ${
-                      categoryId === category.id ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-300"
+                      categoryId === category.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                     }`}
                   >
                     {language === "ru" ? category.nameRu : category.nameUz}
@@ -240,7 +240,7 @@ export function QuickAddSheet({
                   <button
                     type="button"
                     onClick={() => setShowAllCategories(true)}
-                    className="rounded-xl bg-navy-900 px-2 py-2 text-center text-xs text-slate-400"
+                    className="rounded-xl bg-surface px-2 py-2 text-center text-xs text-muted"
                   >
                     {dictionary.quickAdd.other}
                   </button>
@@ -249,7 +249,7 @@ export function QuickAddSheet({
             </div>
 
             <div>
-              <p className="mb-1 text-xs text-slate-400">{dictionary.quickAdd.accountLabel}</p>
+              <p className="mb-1 text-xs text-muted">{dictionary.quickAdd.accountLabel}</p>
               <div className="flex flex-wrap gap-2">
                 {accounts.map((account) => (
                   <button
@@ -257,7 +257,7 @@ export function QuickAddSheet({
                     type="button"
                     onClick={() => setAccountId(account.id)}
                     className={`rounded-full px-3 py-1 text-sm ${
-                      effectiveAccountId === account.id ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                      effectiveAccountId === account.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                     }`}
                   >
                     {account.name}
@@ -273,7 +273,7 @@ export function QuickAddSheet({
             type="button"
             onClick={() => setIsFixed((v) => !v)}
             className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm ${
-              isFixed ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+              isFixed ? "bg-selected text-on-selected" : "bg-surface text-muted"
             }`}
           >
             <span>{dictionary.quickAdd.fixedToggleLabel}</span>
@@ -281,14 +281,14 @@ export function QuickAddSheet({
           </button>
         )}
 
-        <div className="flex items-center justify-between rounded-lg bg-navy-900 px-3 py-2">
-          <span className="text-xs text-slate-400">{dictionary.quickAdd.dateLabel}</span>
+        <div className="flex items-center justify-between rounded-lg bg-surface px-3 py-2">
+          <span className="text-xs text-muted">{dictionary.quickAdd.dateLabel}</span>
           <input
             type="date"
             value={date}
             max={todayKey()}
             onChange={(event) => setDate(event.target.value > todayKey() ? todayKey() : event.target.value)}
-            className="bg-transparent text-right text-sm text-ivory-50"
+            className="bg-transparent text-right text-sm text-fg"
           />
         </div>
 
@@ -297,10 +297,10 @@ export function QuickAddSheet({
           onChange={(event) => setNote(event.target.value)}
           placeholder={dictionary.quickAdd.notePlaceholder}
           maxLength={280}
-          className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         />
 
-        {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+        {error ? <p className="text-xs text-warn">{error}</p> : null}
 
         <div className="flex gap-2">
           {editing && (
@@ -308,7 +308,7 @@ export function QuickAddSheet({
               type="button"
               onClick={() => deleteMutation.mutate()}
               disabled={deleteMutation.isPending}
-              className="rounded-full bg-navy-900 px-4 py-3 text-sm font-medium text-warn-400 disabled:opacity-50"
+              className="rounded-full bg-surface px-4 py-3 text-sm font-medium text-warn disabled:opacity-50"
             >
               {dictionary.quickAdd.delete}
             </button>
@@ -317,7 +317,7 @@ export function QuickAddSheet({
             type="button"
             onClick={() => saveMutation.mutate()}
             disabled={!canSave || saveMutation.isPending}
-            className="flex-1 rounded-full bg-gold-400 py-3 text-sm font-semibold text-navy-900 disabled:opacity-50"
+            className="flex-1 rounded-full bg-accent py-3 text-sm font-semibold text-on-accent disabled:opacity-50"
           >
             {dictionary.quickAdd.save}
           </button>

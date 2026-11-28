@@ -32,7 +32,7 @@ export function Plan() {
       </h1>
 
       {today?.forecastPositive ? (
-        <div className="rounded-2xl bg-navy-800 p-3 text-xs text-warn-400">
+        <div className="rounded-2xl bg-raised p-3 text-xs text-warn">
           {dictionary.budget.forecastOverage(formatMoney(today.forecastOverage ?? "0.00", language))}
         </div>
       ) : null}
@@ -91,7 +91,7 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl bg-navy-800 p-4">
+      <div className="rounded-2xl bg-raised p-4">
         <NumberField label={dictionary.budget.expectedIncomeLabel} value={expectedIncome} onChange={setExpectedIncome} />
         <AutoNumberField
           label={dictionary.budget.fixedPaymentsLabel}
@@ -109,16 +109,16 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
         />
         <NumberField label={dictionary.budget.plannedSavingsLabel} value={plannedSavings} onChange={setPlannedSavings} last />
 
-        <div className="mt-3 rounded-xl bg-navy-900 p-3 text-center">
-          <p className="text-xs text-slate-400">{dictionary.budget.freeBudgetLabel}</p>
-          <p className={`font-heading text-xl font-semibold ${freeBudget < 0 ? "text-warn-400" : "text-success-400"}`}>
+        <div className="mt-3 rounded-xl bg-surface p-3 text-center">
+          <p className="text-xs text-muted">{dictionary.budget.freeBudgetLabel}</p>
+          <p className={`font-heading text-xl font-semibold ${freeBudget < 0 ? "text-warn" : "text-success"}`}>
             {formatMoney(freeBudget.toFixed(2), language)}
           </p>
         </div>
-        {freeBudget < 0 ? <p className="mt-2 text-xs text-warn-400">{dictionary.budget.negativeFreeBudgetWarning}</p> : null}
+        {freeBudget < 0 ? <p className="mt-2 text-xs text-warn">{dictionary.budget.negativeFreeBudgetWarning}</p> : null}
       </div>
 
-      <div className="rounded-2xl bg-navy-800 p-4">
+      <div className="rounded-2xl bg-raised p-4">
         <p className="mb-3 text-sm font-medium">{dictionary.budget.limitsTitle}</p>
         <div className="flex flex-col gap-3">
           {categories.map((category) => {
@@ -138,13 +138,13 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
                     onChange={(event) => setLimits((prev) => ({ ...prev, [category.id]: event.target.value }))}
                     inputMode="decimal"
                     placeholder={dictionary.budget.limitAmountPlaceholder}
-                    className="w-28 rounded-lg bg-navy-900 px-2 py-1 text-right text-xs text-ivory-50"
+                    className="w-28 rounded-lg bg-surface px-2 py-1 text-right text-xs text-fg"
                   />
                 </div>
                 {limitNum > 0 ? (
-                  <div className="h-2 overflow-hidden rounded-full bg-navy-900">
+                  <div className="h-2 overflow-hidden rounded-full bg-surface">
                     <div
-                      className={`h-full rounded-full ${pct >= 80 ? "bg-warn-400" : "bg-emerald-700"}`}
+                      className={`h-full rounded-full ${pct >= 80 ? "bg-warn" : "bg-selected"}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -155,7 +155,7 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
         </div>
       </div>
 
-      {message ? <p className="text-sm text-success-400">{message}</p> : null}
+      {message ? <p className="text-sm text-success">{message}</p> : null}
 
       <button
         type="button"
@@ -164,7 +164,7 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
           mutation.mutate();
         }}
         disabled={mutation.isPending}
-        className="rounded-full bg-emerald-700 py-3 text-sm font-medium text-ivory-50 disabled:opacity-50"
+        className="rounded-full bg-selected py-3 text-sm font-medium text-on-selected disabled:opacity-50"
       >
         {dictionary.budget.save}
       </button>
@@ -185,13 +185,13 @@ function NumberField({
 }) {
   return (
     <div className={last ? "" : "mb-3"}>
-      <label className="mb-1 block text-xs text-slate-400">{label}</label>
+      <label className="mb-1 block text-xs text-muted">{label}</label>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         inputMode="decimal"
         placeholder="0"
-        className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+        className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
       />
     </div>
   );
@@ -214,11 +214,11 @@ function AutoNumberField({
   return (
     <div className="mb-3">
       <div className="mb-1 flex items-center justify-between">
-        <label className="text-xs text-slate-400">{label}</label>
+        <label className="text-xs text-muted">{label}</label>
         <button
           type="button"
           onClick={() => onManualChange(!manual)}
-          className="text-xs text-gold-400"
+          className="text-xs text-accent-fg"
         >
           {manual ? dictionary.budget.useAuto : dictionary.budget.useManual}
         </button>
@@ -230,10 +230,10 @@ function AutoNumberField({
           disabled={!manual}
           inputMode="decimal"
           placeholder="0"
-          className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50 disabled:opacity-60"
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg disabled:opacity-60"
         />
         {!manual ? (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">
             {dictionary.budget.autoLabel}
           </span>
         ) : null}

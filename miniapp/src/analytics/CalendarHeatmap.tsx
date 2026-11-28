@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import type { AnalyticsCalendarDay } from "../api/types";
-import { HEATMAP_HUE } from "./colors";
+import { HEATMAP_COLOR } from "./colors";
 import { parseMonthKey, todayKey } from "./month";
 
 interface CalendarHeatmapProps {
@@ -12,7 +12,7 @@ interface CalendarHeatmapProps {
   weekdayLabels: string[];
 }
 
-/** One hue (warn-400), light-to-dark via opacity -- sequential, not categorical. */
+/** One hue (the warn token), light-to-dark via opacity -- sequential, not categorical. */
 function intensityFor(expense: number, max: number): number {
   if (max <= 0 || expense <= 0) {
     return 0;
@@ -50,8 +50,8 @@ export function CalendarHeatmap({ monthKey, days, selectedDate, onSelectDate, we
   }
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-3">
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400">
+    <div className="rounded-2xl bg-raised p-3">
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] text-muted">
         {weekdayLabels.map((label, index) => (
           <span key={`${label}-${index}`}>{label}</span>
         ))}
@@ -72,11 +72,14 @@ export function CalendarHeatmap({ monthKey, days, selectedDate, onSelectDate, we
               type="button"
               onClick={() => onSelectDate(cell.date as string)}
               className={`flex aspect-square items-center justify-center rounded-lg text-xs ${
-                isToday ? "ring-2 ring-gold-400" : ""
-              } ${isSelected ? "ring-2 ring-ivory-50" : ""}`}
-              style={{ backgroundColor: intensity === 0 ? "transparent" : `rgba(${HEATMAP_HUE}, ${intensity})` }}
+                isToday ? "ring-2 ring-accent" : ""
+              } ${isSelected ? "ring-2 ring-fg" : ""}`}
+              style={{
+                backgroundColor:
+                  intensity === 0 ? "transparent" : `color-mix(in srgb, ${HEATMAP_COLOR} ${intensity * 100}%, transparent)`,
+              }}
             >
-              <span className={intensity > 0.5 ? "text-navy-900" : "text-ivory-50"}>{cell.day}</span>
+              <span className={intensity > 0.5 ? "text-on-accent" : "text-fg"}>{cell.day}</span>
             </button>
           );
         })}

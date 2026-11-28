@@ -9,6 +9,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -38,6 +40,9 @@ class User {
     private String timezone;
 
     private BigDecimal expectedMonthlyIncome;
+
+    @Enumerated(EnumType.STRING)
+    private ThemePreference themePreference = ThemePreference.AUTO;
 
     @CreationTimestamp
     private Instant createdAt;
@@ -72,10 +77,11 @@ class User {
         this.username = username;
     }
 
-    void updateSettings(String language, String timezone, BigDecimal expectedMonthlyIncome) {
+    void updateSettings(String language, String timezone, BigDecimal expectedMonthlyIncome, ThemePreference themePreference) {
         this.language = language;
         this.timezone = timezone;
         this.expectedMonthlyIncome = expectedMonthlyIncome;
+        this.themePreference = themePreference;
     }
 
     void completeOnboarding(BigDecimal expectedMonthlyIncome, Instant at) {
@@ -121,6 +127,10 @@ class User {
 
     BigDecimal getExpectedMonthlyIncome() {
         return expectedMonthlyIncome;
+    }
+
+    ThemePreference getThemePreference() {
+        return themePreference;
     }
 
     Instant getCreatedAt() {

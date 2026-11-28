@@ -10,8 +10,8 @@
 
   body {
     margin: 0;
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    background-color: var(--zf-surface);
+    color: var(--zf-fg);
     font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
   }

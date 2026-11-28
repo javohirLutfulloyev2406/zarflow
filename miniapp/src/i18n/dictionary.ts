@@ -6,6 +6,7 @@ import type {
   Language,
   RecurringKind,
   RecurringSchedule,
+  ThemePreference,
 } from "../api/types";
 import { useLanguage } from "./useLanguage";
 
@@ -103,6 +104,8 @@ export interface Dictionary {
     save: string;
     saved: string;
     conflict: string;
+    themeLabel: string;
+    themeOption: Record<ThemePreference, string>;
   };
   namePrompt: {
     title: string;
@@ -346,6 +349,8 @@ const uz: Dictionary = {
     save: "Saqlash",
     saved: "Saqlandi",
     conflict: "Ma'lumotlar boshqa joyda o'zgartirildi. Qayta yuklandi.",
+    themeLabel: "Mavzu",
+    themeOption: { AUTO: "Avtomatik", LIGHT: "Kunduzgi", DARK: "Tungi" },
   },
   namePrompt: {
     title: "Sizni ilovada qanday ism bilan chaqiramiz?",
@@ -608,6 +613,8 @@ const ru: Dictionary = {
     save: "Сохранить",
     saved: "Сохранено",
     conflict: "Данные были изменены в другом месте. Перезагружено.",
+    themeLabel: "Тема",
+    themeOption: { AUTO: "Авто", LIGHT: "Светлая", DARK: "Тёмная" },
   },
   namePrompt: {
     title: "Как вас называть в приложении?",

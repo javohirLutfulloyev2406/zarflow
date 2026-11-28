@@ -1,16 +1,25 @@
 import { useEffect } from "react";
 import { miniApp, useSignal } from "@telegram-apps/sdk-react";
 
+import { resolveTheme, type ThemePreference } from "./themePreference";
+
+const DARK_SURFACE = "#0d192b";
+const LIGHT_SURFACE = "#f4f1e8";
+
 /**
- * Mirrors Telegram's own dark/light signal onto `<html data-theme>`, which
- * `styles/tokens.css` uses to re-map the brand's CSS variables. Telegram's signal is
- * the single source of truth here — no `prefers-color-scheme` fallback, since outside
- * Telegram we render {@link OutsideTelegramScreen} instead of the themed app shell.
+ * Resolves `pref` against Telegram's own dark/light signal, stamps the result onto
+ * `<html data-theme>` (which `styles/tokens.css` uses to re-map the brand's CSS variables),
+ * and syncs Telegram's own chrome colors to match. Re-runs on both `pref` and Telegram's
+ * theme changing.
  */
-export function useTelegramTheme(): void {
-  const isDark = useSignal(miniApp.isDark);
+export function useAppTheme(pref: ThemePreference): void {
+  const telegramIsDark = useSignal(miniApp.isDark);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  }, [isDark]);
+    const resolved = resolveTheme(pref, telegramIsDark);
+    document.documentElement.dataset.theme = resolved;
+    const color = resolved === "dark" ? DARK_SURFACE : LIGHT_SURFACE;
+    miniApp.setHeaderColor.ifAvailable(color);
+    miniApp.setBackgroundColor.ifAvailable(color);
+  }, [pref, telegramIsDark]);
 }

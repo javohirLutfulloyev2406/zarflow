@@ -43,7 +43,7 @@ class UserController {
     @PutMapping("/settings")
     UserProfileResponse updateSettings(@Valid @RequestBody UpdateSettingsRequest request) {
         UserProfiles.SettingsUpdate update = new UserProfiles.SettingsUpdate(
-                request.language(), request.timezone(), request.expectedMonthlyIncome());
+                request.language(), request.timezone(), request.expectedMonthlyIncome(), request.themePreference());
         return toResponse(userProfiles.updateSettings(currentUser.requireUserId(), update));
     }
 
@@ -70,6 +70,7 @@ class UserController {
                 profile.timezone(),
                 profile.expectedMonthlyIncome(),
                 profile.onboardingCompleted(),
+                profile.themePreference(),
                 profile.createdAt());
     }
 
@@ -83,6 +84,7 @@ class UserController {
             String timezone,
             @Schema(type = "string", example = "8500000.00") BigDecimal expectedMonthlyIncome,
             boolean onboardingCompleted,
+            ThemePreference themePreference,
             Instant createdAt) {
     }
 
@@ -90,7 +92,8 @@ class UserController {
             @NotBlank @Pattern(regexp = "uz|ru") String language,
             @NotBlank @ValidTimezone String timezone,
             @DecimalMin("0.00") @Digits(integer = 12, fraction = 2)
-            @Schema(type = "string", example = "8500000.00") BigDecimal expectedMonthlyIncome) {
+            @Schema(type = "string", example = "8500000.00") BigDecimal expectedMonthlyIncome,
+            ThemePreference themePreference) {
     }
 
     record OnboardingRequest(

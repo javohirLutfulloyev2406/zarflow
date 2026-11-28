@@ -1,5 +1,7 @@
 export type Language = "uz" | "ru";
 
+export type ThemePreference = "AUTO" | "LIGHT" | "DARK";
+
 export interface ProblemDetailFieldError {
   field: string;
   message: string;
@@ -43,6 +45,7 @@ export interface UserProfile {
   timezone: string;
   expectedMonthlyIncome: string | null;
   onboardingCompleted: boolean;
+  themePreference: ThemePreference;
   createdAt: string;
 }
 
@@ -51,6 +54,7 @@ export interface UpdateSettingsRequest {
   language: Language;
   timezone: string;
   expectedMonthlyIncome: string | null;
+  themePreference: ThemePreference;
 }
 
 /** Mirrors UserController.OnboardingRequest. */

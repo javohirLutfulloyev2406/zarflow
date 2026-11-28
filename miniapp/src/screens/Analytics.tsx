@@ -43,7 +43,7 @@ export function Analytics() {
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
           aria-label="previous month"
-          className="px-3 text-lg text-slate-400"
+          className="px-3 text-lg text-muted"
         >
           ‹
         </button>
@@ -52,7 +52,7 @@ export function Analytics() {
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
           aria-label="next month"
-          className="px-3 text-lg text-slate-400"
+          className="px-3 text-lg text-muted"
         >
           ›
         </button>
@@ -94,7 +94,7 @@ function InsightsSection() {
   );
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <div className="mb-1 flex items-center justify-between">
         <p className="text-sm font-medium">{dictionary.insights.sectionTitle}</p>
         <div className="flex gap-1">
@@ -104,7 +104,7 @@ function InsightsSection() {
               type="button"
               onClick={() => setPeriod(p)}
               className={`rounded-full px-3 py-1 text-xs ${
-                period === p ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                period === p ? "bg-selected text-on-selected" : "bg-surface text-muted"
               }`}
             >
               {p === "week" ? dictionary.insights.periodWeek : dictionary.insights.periodMonth}
@@ -112,10 +112,10 @@ function InsightsSection() {
           ))}
         </div>
       </div>
-      <p className="mb-3 text-xs text-slate-400">{dictionary.insights.comparedToPreviousPeriod}</p>
+      <p className="mb-3 text-xs text-muted">{dictionary.insights.comparedToPreviousPeriod}</p>
 
       {filtered.length === 0 ? (
-        <p className="text-xs text-slate-400">{dictionary.insights.empty}</p>
+        <p className="text-xs text-muted">{dictionary.insights.empty}</p>
       ) : (
         <div className="flex flex-col gap-2">
           {filtered.map((insight) => (
@@ -137,15 +137,15 @@ function InsightRow({ insight }: { insight: Insight }) {
   });
 
   return (
-    <div className="flex items-start gap-3 rounded-xl bg-navy-900 p-3">
+    <div className="flex items-start gap-3 rounded-xl bg-surface p-3">
       <span className="text-lg">{insight.icon}</span>
-      <p className="flex-1 text-sm text-ivory-50">{insight.text}</p>
+      <p className="flex-1 text-sm text-fg">{insight.text}</p>
       <button
         type="button"
         onClick={() => dismissMutation.mutate()}
         disabled={dismissMutation.isPending}
         aria-label={dictionary.insights.dismissLabel}
-        className="text-slate-400 disabled:opacity-50"
+        className="text-muted disabled:opacity-50"
       >
         ✕
       </button>
@@ -174,7 +174,7 @@ function DonutCard({
   }));
 
   return (
-    <div className="relative rounded-2xl bg-navy-800 p-4">
+    <div className="relative rounded-2xl bg-raised p-4">
       <ResponsiveContainer width="100%" height={200}>
         <PieChart>
           <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60} outerRadius={90} paddingAngle={2} stroke="none">
@@ -190,7 +190,7 @@ function DonutCard({
               }
               const entry = first.payload as { name: string; amount: string };
               return (
-                <div className="rounded-lg bg-navy-900 px-2 py-1 text-xs text-ivory-50">
+                <div className="rounded-lg bg-surface px-2 py-1 text-xs text-fg">
                   {entry.name}: {formatMoney(entry.amount, language)}
                 </div>
               );
@@ -199,7 +199,7 @@ function DonutCard({
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xs text-slate-400">{dictionary.analytics.expenseLabel}</span>
+        <span className="text-xs text-muted">{dictionary.analytics.expenseLabel}</span>
         <span className="font-heading text-base font-semibold">{formatMoney(data.expense, language)}</span>
       </div>
     </div>
@@ -220,8 +220,8 @@ function EssentialDiscretionaryCard({
   ];
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
-      <div className="mb-2 flex justify-between text-xs text-slate-400">
+    <div className="rounded-2xl bg-raised p-4">
+      <div className="mb-2 flex justify-between text-xs text-muted">
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: ESSENTIAL_COLOR }} />
           {dictionary.analytics.essentialLabel}: {formatMoney(data.essentialExpense, language)}
@@ -240,7 +240,7 @@ function EssentialDiscretionaryCard({
           <Bar dataKey="discretionary" fill={DISCRETIONARY_COLOR} radius={4} />
         </BarChart>
       </ResponsiveContainer>
-      <p className="mt-2 text-xs text-slate-400">
+      <p className="mt-2 text-xs text-muted">
         {dictionary.analytics.dailyAverageLabel}: {formatMoney(data.dailyAverageExpense, language)}
       </p>
     </div>
@@ -278,7 +278,7 @@ function CategoryRow({
     <button
       type="button"
       onClick={() => onSelect(category.categoryId)}
-      className="flex items-center justify-between rounded-2xl bg-navy-800 p-3 text-left"
+      className="flex items-center justify-between rounded-2xl bg-raised p-3 text-left"
     >
       <div className="flex items-center gap-2">
         <span
@@ -291,7 +291,7 @@ function CategoryRow({
         <TrendBadge percent={category.changeVsPrevMonthPercent} />
         <div className="flex flex-col items-end">
           <span className="text-sm">{formatMoney(category.amount, language)}</span>
-          <span className="text-xs text-slate-400">{category.sharePercent}%</span>
+          <span className="text-xs text-muted">{category.sharePercent}%</span>
         </div>
       </div>
     </button>
@@ -308,7 +308,7 @@ function TrendBadge({ percent }: { percent: string | null }) {
   }
   const isIncrease = numeric > 0;
   return (
-    <span className={`text-xs ${isIncrease ? "text-warn-400" : "text-success-400"}`}>
+    <span className={`text-xs ${isIncrease ? "text-warn" : "text-success"}`}>
       {isIncrease ? "↑" : "↓"} {Math.abs(numeric)}%
     </span>
   );
