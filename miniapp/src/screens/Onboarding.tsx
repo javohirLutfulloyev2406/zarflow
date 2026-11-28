@@ -47,12 +47,12 @@ export function Onboarding() {
   }
 
   return (
-    <div className="flex h-full flex-col justify-center gap-5 bg-navy-900 p-6 text-ivory-50">
+    <div className="flex h-full flex-col justify-center gap-5 bg-surface p-6 text-fg">
       {step === 1 ? (
         <>
           <h1 className="font-heading text-lg font-semibold">{dictionary.onboarding.step1Title}</h1>
           <div>
-            <label className="mb-1 block text-xs text-slate-400" htmlFor="account-name">
+            <label className="mb-1 block text-xs text-muted" htmlFor="account-name">
               {dictionary.onboarding.accountNameLabel}
             </label>
             <input
@@ -61,11 +61,11 @@ export function Onboarding() {
               onChange={(event) => setAccountName(event.target.value)}
               placeholder={dictionary.onboarding.accountNamePlaceholder}
               maxLength={60}
-              className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+              className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
             />
           </div>
           <div>
-            <p className="mb-1 text-xs text-slate-400">{dictionary.onboarding.accountTypeLabel}</p>
+            <p className="mb-1 text-xs text-muted">{dictionary.onboarding.accountTypeLabel}</p>
             <div className="flex flex-wrap gap-2">
               {ACCOUNT_TYPES.map((type) => (
                 <button
@@ -73,7 +73,7 @@ export function Onboarding() {
                   type="button"
                   onClick={() => setAccountType(type)}
                   className={`rounded-full px-3 py-1 text-sm ${
-                    accountType === type ? "bg-emerald-700 text-ivory-50" : "bg-navy-800 text-slate-400"
+                    accountType === type ? "bg-selected text-on-selected" : "bg-raised text-muted"
                   }`}
                 >
                   {dictionary.accountTypes[type]}
@@ -82,7 +82,7 @@ export function Onboarding() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-400" htmlFor="initial-balance">
+            <label className="mb-1 block text-xs text-muted" htmlFor="initial-balance">
               {dictionary.onboarding.initialBalanceLabel}
             </label>
             <input
@@ -92,15 +92,15 @@ export function Onboarding() {
               value={initialBalance}
               onChange={(event) => setInitialBalance(event.target.value)}
               placeholder={dictionary.onboarding.initialBalancePlaceholder}
-              className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+              className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
             />
           </div>
-          {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+          {error ? <p className="text-xs text-warn">{error}</p> : null}
           <button
             type="button"
             onClick={handleNext}
             disabled={!accountName.trim() || initialBalance.trim() === ""}
-            className="rounded-full bg-gold-400 py-3 text-sm font-semibold text-navy-900 disabled:opacity-50"
+            className="rounded-full bg-accent py-3 text-sm font-semibold text-on-accent disabled:opacity-50"
           >
             {dictionary.onboarding.next}
           </button>
@@ -109,7 +109,7 @@ export function Onboarding() {
         <>
           <h1 className="font-heading text-lg font-semibold">{dictionary.onboarding.step2Title}</h1>
           <div>
-            <label className="mb-1 block text-xs text-slate-400" htmlFor="income">
+            <label className="mb-1 block text-xs text-muted" htmlFor="income">
               {dictionary.onboarding.incomeLabel}
             </label>
             <input
@@ -119,15 +119,15 @@ export function Onboarding() {
               value={income}
               onChange={(event) => setIncome(event.target.value)}
               placeholder={dictionary.onboarding.incomePlaceholder}
-              className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+              className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
             />
           </div>
-          {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+          {error ? <p className="text-xs text-warn">{error}</p> : null}
           <button
             type="button"
             onClick={handleFinish}
             disabled={mutation.isPending}
-            className="rounded-full bg-gold-400 py-3 text-sm font-semibold text-navy-900 disabled:opacity-50"
+            className="rounded-full bg-accent py-3 text-sm font-semibold text-on-accent disabled:opacity-50"
           >
             {dictionary.onboarding.finish}
           </button>

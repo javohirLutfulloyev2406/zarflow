@@ -769,3 +769,6 @@ Qoidalar: kuniga ko'pi bilan 1 ta insight xabari botda; qolganlari Mini App'da. 
    2026-11-05
    Migratsiya: Flyway
    Loyiha egasining tanlovi
+   2026-11-28
+   Mini App light mode + theme picker (Auto/Light/Dark)
+   Owner request; Telegram light-theme users

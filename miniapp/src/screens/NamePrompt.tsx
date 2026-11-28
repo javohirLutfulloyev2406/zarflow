@@ -35,7 +35,7 @@ export function NamePrompt() {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 bg-navy-900 px-6 text-center text-ivory-50">
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-surface px-6 text-center text-fg">
       <p className="font-heading text-lg font-semibold">{dictionary.namePrompt.title}</p>
       <form onSubmit={handleSubmit} className="flex w-full max-w-xs flex-col gap-3">
         <input
@@ -44,13 +44,13 @@ export function NamePrompt() {
           onChange={(event) => setName(event.target.value)}
           placeholder={dictionary.namePrompt.placeholder}
           maxLength={50}
-          className="w-full rounded-lg bg-navy-800 px-3 py-2 text-center text-sm text-ivory-50"
+          className="w-full rounded-lg bg-raised px-3 py-2 text-center text-sm text-fg"
         />
-        {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+        {error ? <p className="text-xs text-warn">{error}</p> : null}
         <button
           type="submit"
           disabled={mutation.isPending || name.trim() === ""}
-          className="rounded-full bg-gold-400 px-6 py-2 font-semibold text-navy-900 disabled:opacity-50"
+          className="rounded-full bg-accent px-6 py-2 font-semibold text-on-accent disabled:opacity-50"
         >
           {dictionary.namePrompt.save}
         </button>

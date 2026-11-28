@@ -96,7 +96,7 @@ export function History() {
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
           aria-label="previous month"
-          className="px-3 text-lg text-slate-400"
+          className="px-3 text-lg text-muted"
         >
           ‹
         </button>
@@ -105,7 +105,7 @@ export function History() {
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
           aria-label="next month"
-          className="px-3 text-lg text-slate-400"
+          className="px-3 text-lg text-muted"
         >
           ›
         </button>
@@ -126,18 +126,18 @@ export function History() {
       ) : null}
 
       {selectedDate ? (
-        <div className="rounded-2xl bg-navy-800 p-4">
+        <div className="rounded-2xl bg-raised p-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-medium">
               {new Date(`${selectedDate}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" })}
             </span>
-            <button type="button" onClick={() => setSelectedDate(null)} className="text-xs text-slate-400">
+            <button type="button" onClick={() => setSelectedDate(null)} className="text-xs text-muted">
               {dictionary.history.closeDayDetail}
             </button>
           </div>
           {dayPending ? <SkeletonCard label="" /> : null}
           {dayDetail && dayDetail.transactions.length === 0 ? (
-            <p className="text-xs text-slate-400">{dictionary.history.dayDetailEmpty}</p>
+            <p className="text-xs text-muted">{dictionary.history.dayDetailEmpty}</p>
           ) : null}
           {dayDetail && dayDetail.transactions.length > 0 ? (
             <div className="flex flex-col gap-2">
@@ -149,7 +149,7 @@ export function History() {
                   className="flex items-center justify-between text-sm"
                 >
                   <span>{categoryLabel(t.categoryId)}</span>
-                  <span className={t.type === "EXPENSE" ? "text-warn-400" : "text-success-400"}>
+                  <span className={t.type === "EXPENSE" ? "text-warn" : "text-success"}>
                     {t.type === "EXPENSE" ? "-" : "+"}
                     {formatMoney(t.amount, language)}
                   </span>
@@ -161,9 +161,9 @@ export function History() {
       ) : null}
 
       {categoryFilterId ? (
-        <div className="flex items-center justify-between rounded-full bg-navy-800 px-3 py-2 text-xs">
+        <div className="flex items-center justify-between rounded-full bg-raised px-3 py-2 text-xs">
           <span>{categoryLabel(categoryFilterId)}</span>
-          <button type="button" onClick={clearFilter} className="font-semibold text-gold-400">
+          <button type="button" onClick={clearFilter} className="font-semibold text-accent-fg">
             {dictionary.history.clearFilter}
           </button>
         </div>
@@ -196,14 +196,14 @@ export function History() {
 
             return (
               <div key={group.key} className="flex flex-col gap-2">
-                <p className="text-xs text-slate-400">{dayLabel(group.key, group.date)}</p>
+                <p className="text-xs text-muted">{dayLabel(group.key, group.date)}</p>
                 <div className="flex flex-col gap-2">
                   {group.items.map((transaction) => (
                     <button
                       key={transaction.id}
                       type="button"
                       onClick={() => openEdit(transaction)}
-                      className="flex items-center justify-between rounded-2xl bg-navy-800 p-4 text-left"
+                      className="flex items-center justify-between rounded-2xl bg-raised p-4 text-left"
                     >
                       <div className="flex flex-col">
                         <span className="text-sm">
@@ -211,7 +211,7 @@ export function History() {
                             ? dictionary.quickAdd.tabTransfer
                             : categoryLabel(transaction.categoryId)}
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-muted">
                           {accountLabel(transaction.accountId)}
                           {transaction.description ? ` · ${transaction.description}` : ""}
                         </span>
@@ -219,10 +219,10 @@ export function History() {
                       <span
                         className={
                           transaction.type === "EXPENSE"
-                            ? "text-warn-400"
+                            ? "text-warn"
                             : transaction.type === "INCOME"
-                              ? "text-success-400"
-                              : "text-ivory-50"
+                              ? "text-success"
+                              : "text-fg"
                         }
                       >
                         {transaction.type === "TRANSFER"

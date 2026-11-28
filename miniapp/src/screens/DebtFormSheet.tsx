@@ -64,7 +64,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/50" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-navy-800 p-5 text-ivory-50"
+        className="flex max-h-[90vh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-raised p-5 text-fg"
         onClick={(event) => event.stopPropagation()}
       >
         <p className="text-center font-heading text-lg font-semibold">
@@ -77,7 +77,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
             onChange={(event) => setName(event.target.value)}
             placeholder={dictionary.debts.namePlaceholder}
             maxLength={60}
-            className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+            className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
         </Field>
 
@@ -85,7 +85,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
           <input
             value={lender}
             onChange={(event) => setLender(event.target.value)}
-            className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+            className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
         </Field>
 
@@ -98,7 +98,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
                   type="button"
                   onClick={() => setType(t)}
                   className={`rounded-full px-3 py-1 text-xs ${
-                    type === t ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                    type === t ? "bg-selected text-on-selected" : "bg-surface text-muted"
                   }`}
                 >
                   {dictionary.debts.typeLabel[t]}
@@ -115,7 +115,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               onChange={(event) => setOriginalAmount(event.target.value.replace(/[^\d]/g, ""))}
               inputMode="numeric"
               placeholder="0"
-              className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+              className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
           </Field>
         )}
@@ -125,7 +125,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
             value={annualRate}
             onChange={(event) => setAnnualRate(event.target.value.replace(/[^\d.]/g, ""))}
             inputMode="decimal"
-            className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+            className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
         </Field>
 
@@ -137,7 +137,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
                 type="button"
                 onClick={() => setInterestMethod(m)}
                 className={`flex-1 rounded-full py-2 text-xs font-medium ${
-                  interestMethod === m ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                  interestMethod === m ? "bg-selected text-on-selected" : "bg-surface text-muted"
                 }`}
               >
                 {dictionary.debts.interestMethodLabel[m]}
@@ -152,7 +152,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               type="date"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
-              className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+              className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
           </Field>
         )}
@@ -165,7 +165,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               max={600}
               value={termMonths}
               onChange={(event) => setTermMonths(event.target.value)}
-              className="w-24 rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+              className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
           </Field>
         )}
@@ -177,17 +177,17 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
             max={31}
             value={paymentDay}
             onChange={(event) => setPaymentDay(Number(event.target.value))}
-            className="w-24 rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+            className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
         </Field>
 
-        {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+        {error ? <p className="text-xs text-warn">{error}</p> : null}
 
         <button
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={!canSave || saveMutation.isPending}
-          className="rounded-full bg-gold-400 py-3 text-sm font-semibold text-navy-900 disabled:opacity-50"
+          className="rounded-full bg-accent py-3 text-sm font-semibold text-on-accent disabled:opacity-50"
         >
           {dictionary.debts.save}
         </button>
@@ -199,7 +199,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-xs text-slate-400">{label}</p>
+      <p className="mb-1 text-xs text-muted">{label}</p>
       {children}
     </div>
   );

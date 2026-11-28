@@ -27,20 +27,20 @@ export function RecurringSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl bg-navy-800 p-4">
+      <div className="rounded-2xl bg-raised p-4">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-sm font-medium">{dictionary.recurring.sectionTitle}</p>
           <button
             type="button"
             onClick={() => setSheet("new")}
-            className="text-xs font-semibold text-gold-400"
+            className="text-xs font-semibold text-accent-fg"
           >
             {dictionary.recurring.addButton}
           </button>
         </div>
 
         {activeRules.length === 0 ? (
-          <p className="text-xs text-slate-400">{dictionary.recurring.emptyState}</p>
+          <p className="text-xs text-muted">{dictionary.recurring.emptyState}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {activeRules.map((rule) => (
@@ -48,30 +48,30 @@ export function RecurringSection() {
                 key={rule.id}
                 type="button"
                 onClick={() => setSheet(rule)}
-                className="flex items-center justify-between rounded-xl bg-navy-900 px-3 py-2 text-left"
+                className="flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-left"
               >
                 <div>
-                  <p className="text-sm font-medium text-ivory-50">{rule.name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm font-medium text-fg">{rule.name}</p>
+                  <p className="text-xs text-muted">
                     {dictionary.recurring.kindLabel[rule.kind]} · {dictionary.recurring.nextDueLabel(rule.nextDueDate)}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-ivory-50">{formatMoney(rule.amount, language)}</p>
+                <p className="text-sm font-semibold text-fg">{formatMoney(rule.amount, language)}</p>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="rounded-2xl bg-navy-800 p-4">
+      <div className="rounded-2xl bg-raised p-4">
         <p className="mb-3 text-sm font-medium">{dictionary.recurring.upcomingTitle}</p>
         {groups.length === 0 ? (
-          <p className="text-xs text-slate-400">{dictionary.recurring.upcomingEmpty}</p>
+          <p className="text-xs text-muted">{dictionary.recurring.upcomingEmpty}</p>
         ) : (
           <div className="flex flex-col gap-3">
             {groups.map(({ date, occurrences }) => (
               <div key={date}>
-                <p className="mb-1 text-xs text-slate-400">{dueDateLabel(date, dictionary)}</p>
+                <p className="mb-1 text-xs text-muted">{dueDateLabel(date, dictionary)}</p>
                 <div className="flex flex-col gap-1">
                   {occurrences.map((occurrence) => (
                     <OccurrenceRow key={occurrence.occurrenceId} occurrence={occurrence} />
@@ -116,9 +116,9 @@ function OccurrenceRow({ occurrence }: { occurrence: UpcomingOccurrence }) {
 
   if (occurrence.status !== "PENDING") {
     return (
-      <div className="flex items-center justify-between rounded-lg bg-navy-900 px-3 py-2 text-sm">
-        <span className="text-slate-400">{occurrence.ruleName}</span>
-        <span className="text-xs text-slate-500">
+      <div className="flex items-center justify-between rounded-lg bg-surface px-3 py-2 text-sm">
+        <span className="text-muted">{occurrence.ruleName}</span>
+        <span className="text-xs text-muted">
           {occurrence.status === "PAID" ? dictionary.recurring.statusPaid : dictionary.recurring.statusSkipped}
         </span>
       </div>
@@ -127,10 +127,10 @@ function OccurrenceRow({ occurrence }: { occurrence: UpcomingOccurrence }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between rounded-lg bg-navy-900 px-3 py-2 text-sm">
+      <div className="flex items-center justify-between rounded-lg bg-surface px-3 py-2 text-sm">
         <div>
-          <p className="text-ivory-50">{occurrence.ruleName}</p>
-          <p className="text-xs text-slate-400">{formatMoney(occurrence.amount, language)}</p>
+          <p className="text-fg">{occurrence.ruleName}</p>
+          <p className="text-xs text-muted">{formatMoney(occurrence.amount, language)}</p>
         </div>
         <button
           type="button"
@@ -139,12 +139,12 @@ function OccurrenceRow({ occurrence }: { occurrence: UpcomingOccurrence }) {
             payMutation.mutate();
           }}
           disabled={payMutation.isPending}
-          className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-medium text-ivory-50 disabled:opacity-50"
+          className="rounded-full bg-selected px-3 py-1 text-xs font-medium text-on-selected disabled:opacity-50"
         >
           {dictionary.recurring.payButton}
         </button>
       </div>
-      {error ? <p className="px-3 text-xs text-warn-400">{error}</p> : null}
+      {error ? <p className="px-3 text-xs text-warn">{error}</p> : null}
     </div>
   );
 }

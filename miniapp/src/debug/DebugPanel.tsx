@@ -33,7 +33,7 @@ function DebugPanelContent() {
     <button
       type="button"
       onClick={copy}
-      className="fixed bottom-20 right-4 z-50 rounded-full bg-warn-400 px-3 py-2 text-xs font-medium text-navy-900"
+      className="fixed bottom-20 right-4 z-50 rounded-full bg-warn px-3 py-2 text-xs font-medium text-on-accent"
     >
       {copied ? "Copied!" : "Copy raw initData"}
     </button>

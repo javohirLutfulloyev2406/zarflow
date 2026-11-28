@@ -6,7 +6,7 @@ import { AnalyticsIcon, HistoryIcon, HomeIcon, PlanIcon } from "./icons";
 
 function tabClass(isActive: boolean): string {
   return `flex flex-1 flex-col items-center gap-1 py-2 text-xs ${
-    isActive ? "text-gold-400" : "text-slate-400"
+    isActive ? "text-accent-fg" : "text-muted"
   }`;
 }
 
@@ -14,7 +14,7 @@ export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
   const dictionary = useDictionary();
 
   return (
-    <nav className="flex items-center border-t border-navy-800 bg-navy-900 px-2 pb-[env(safe-area-inset-bottom)]">
+    <nav className="flex items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)]">
       <NavLink to="/" end className={({ isActive }) => tabClass(isActive)} onClick={hapticSelectionChanged}>
         <HomeIcon />
         {dictionary.nav.home}
@@ -31,7 +31,7 @@ export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
             onAddClick();
           }}
           aria-label="+"
-          className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-gold-400 text-2xl font-bold text-navy-900 shadow-lg"
+          className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-2xl font-bold text-on-accent shadow-lg"
         >
           +
         </button>

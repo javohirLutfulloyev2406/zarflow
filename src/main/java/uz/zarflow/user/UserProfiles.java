@@ -41,10 +41,11 @@ public interface UserProfiles {
             String timezone,
             BigDecimal expectedMonthlyIncome,
             boolean onboardingCompleted,
+            ThemePreference themePreference,
             Instant createdAt) {
     }
 
-    record SettingsUpdate(String language, String timezone, BigDecimal expectedMonthlyIncome) {
+    record SettingsUpdate(String language, String timezone, BigDecimal expectedMonthlyIncome, ThemePreference themePreference) {
     }
 
     record OnboardingInput(

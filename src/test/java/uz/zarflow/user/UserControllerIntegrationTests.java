@@ -206,7 +206,7 @@ class UserControllerIntegrationTests {
         jdbcTemplate.update("update users set version = version + 1 where id = ?", userId);
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
-            loaded.updateSettings("ru", "Asia/Tashkent", null);
+            loaded.updateSettings("ru", "Asia/Tashkent", null, ThemePreference.AUTO);
             userRepository.saveAndFlush(loaded);
         })).isInstanceOf(ObjectOptimisticLockingFailureException.class);
     }

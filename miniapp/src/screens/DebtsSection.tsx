@@ -18,16 +18,16 @@ export function DebtsSection() {
   const active = debts.filter((d) => d.status === "ACTIVE");
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-medium">{dictionary.debts.sectionTitle}</p>
-        <button type="button" onClick={() => setShowForm(true)} className="text-xs font-semibold text-gold-400">
+        <button type="button" onClick={() => setShowForm(true)} className="text-xs font-semibold text-accent-fg">
           {dictionary.debts.addButton}
         </button>
       </div>
 
       {active.length === 0 ? (
-        <p className="text-xs text-slate-400">{dictionary.debts.emptyState}</p>
+        <p className="text-xs text-muted">{dictionary.debts.emptyState}</p>
       ) : (
         <div className="flex flex-col gap-2">
           {active.map((debt) => {
@@ -38,17 +38,17 @@ export function DebtsSection() {
                 key={debt.id}
                 type="button"
                 onClick={() => navigate(`/debts/${debt.id}`)}
-                className="flex flex-col gap-2 rounded-xl bg-navy-900 px-3 py-2 text-left"
+                className="flex flex-col gap-2 rounded-xl bg-surface px-3 py-2 text-left"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-ivory-50">{debt.name}</p>
-                  <p className="text-sm font-semibold text-ivory-50">
+                  <p className="text-sm font-medium text-fg">{debt.name}</p>
+                  <p className="text-sm font-semibold text-fg">
                     {formatMoney(debt.outstandingPrincipal, language)}
                   </p>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-navy-800">
+                <div className="h-1.5 overflow-hidden rounded-full bg-raised">
                   <div
-                    className="h-full rounded-full bg-emerald-700"
+                    className="h-full rounded-full bg-selected"
                     style={{ width: `${Math.min(100, Math.max(0, paidFraction * 100))}%` }}
                   />
                 </div>

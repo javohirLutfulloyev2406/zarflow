@@ -69,27 +69,27 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-lg font-semibold">{debt.name}</h1>
-        <button type="button" onClick={() => setShowEdit(true)} aria-label={dictionary.debts.save} className="text-lg text-gold-400">
+        <button type="button" onClick={() => setShowEdit(true)} aria-label={dictionary.debts.save} className="text-lg text-accent-fg">
           ✎
         </button>
       </div>
 
-      <div className="rounded-2xl bg-navy-800 p-4">
-        <p className="text-xs text-slate-400">{dictionary.debts.outstandingLabel}</p>
-        <p className="font-heading text-2xl font-semibold text-ivory-50">
+      <div className="rounded-2xl bg-raised p-4">
+        <p className="text-xs text-muted">{dictionary.debts.outstandingLabel}</p>
+        <p className="font-heading text-2xl font-semibold text-fg">
           {formatMoney(debt.outstandingPrincipal, language)}
         </p>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-navy-900">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface">
           <div
-            className="h-full rounded-full bg-emerald-700"
+            className="h-full rounded-full bg-selected"
             style={{ width: `${Math.min(100, Math.max(0, paidFraction * 100))}%` }}
           />
         </div>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-muted">
           {dictionary.debts.paidPercentLabel}: {progressQuery.data ? progressQuery.data.paidPercent : "0"}%
         </p>
         {debt.scheduleIsEstimated ? (
-          <p className="mt-1 text-xs text-slate-500">({dictionary.debts.estimatedLabel})</p>
+          <p className="mt-1 text-xs text-muted">({dictionary.debts.estimatedLabel})</p>
         ) : null}
       </div>
 
@@ -102,13 +102,13 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
       {debt.status === "ACTIVE" ? (
         <NextPaymentCard debtId={id} nextRow={nextRow} />
       ) : (
-        <div className="rounded-2xl bg-navy-800 p-4 text-center text-sm text-success-400">
+        <div className="rounded-2xl bg-raised p-4 text-center text-sm text-success">
           {dictionary.debts.debtClosedCelebration}
         </div>
       )}
 
       {debt.status === "ACTIVE" ? (
-        <div className="rounded-2xl bg-navy-800 p-4">
+        <div className="rounded-2xl bg-raised p-4">
           <p className="mb-3 text-sm font-medium">{dictionary.debts.simulatorTitle}</p>
           <div className="flex flex-wrap gap-2">
             {SIMULATOR_CHIPS.map((chip) => (
@@ -120,7 +120,7 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
                   setCustomExtra("");
                 }}
                 className={`rounded-full px-3 py-1 text-xs ${
-                  extraMonthly === chip && customExtra === "" ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                  extraMonthly === chip && customExtra === "" ? "bg-selected text-on-selected" : "bg-surface text-muted"
                 }`}
               >
                 {chip === 0 ? "0" : `+${formatMoney(String(chip), language)}`}
@@ -135,10 +135,10 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
               }}
               placeholder={dictionary.debts.simulatorCustomPlaceholder}
               inputMode="numeric"
-              className="w-28 rounded-full bg-navy-900 px-3 py-1 text-xs text-ivory-50"
+              className="w-28 rounded-full bg-surface px-3 py-1 text-xs text-fg"
             />
           </div>
-          <p className="mt-3 text-sm text-ivory-50">
+          <p className="mt-3 text-sm text-fg">
             {extraMonthly > 0 && simulateQuery.data
               ? dictionary.debts.simulatorResultSaved(
                   simulateQuery.data.monthsSaved, formatMoney(simulateQuery.data.interestSaved, language),
@@ -148,10 +148,10 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
         </div>
       ) : null}
 
-      <div className="rounded-2xl bg-navy-800 p-4">
+      <div className="rounded-2xl bg-raised p-4">
         <p className="mb-3 text-sm font-medium">{dictionary.debts.historyTitle}</p>
         {!paymentsQuery.data || paymentsQuery.data.length === 0 ? (
-          <p className="text-xs text-slate-400">{dictionary.debts.historyEmpty}</p>
+          <p className="text-xs text-muted">{dictionary.debts.historyEmpty}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {paymentsQuery.data.map((payment) => (
@@ -176,9 +176,9 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
 
 function Tile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-navy-900 p-2 text-center">
-      <p className="text-xs text-slate-400">{label}</p>
-      <p className="text-sm font-semibold text-ivory-50">{value}</p>
+    <div className="rounded-xl bg-surface p-2 text-center">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="text-sm font-semibold text-fg">{value}</p>
     </div>
   );
 }
@@ -212,12 +212,12 @@ function NextPaymentCard({ debtId, nextRow }: { debtId: string; nextRow: DebtSch
   });
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <p className="mb-2 text-sm font-medium">{dictionary.debts.nextPaymentTitle}</p>
       {!nextRow ? (
-        <p className="text-xs text-slate-400">{dictionary.debts.noNextPayment}</p>
+        <p className="text-xs text-muted">{dictionary.debts.noNextPayment}</p>
       ) : (
-        <p className="mb-3 text-xs text-slate-400">
+        <p className="mb-3 text-xs text-muted">
           {nextRow.dueDate} — {formatMoney(String(defaultTotal.toFixed(2)), language)}
         </p>
       )}
@@ -228,13 +228,13 @@ function NextPaymentCard({ debtId, nextRow }: { debtId: string; nextRow: DebtSch
           onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ""))}
           inputMode="numeric"
           placeholder={dictionary.debts.payAmountLabel}
-          className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         />
         <input
           type="date"
           value={paidOn}
           onChange={(event) => setPaidOn(event.target.value)}
-          className="w-full rounded-lg bg-navy-900 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         />
         <div className="flex flex-wrap gap-2">
           {accounts.map((account) => (
@@ -243,7 +243,7 @@ function NextPaymentCard({ debtId, nextRow }: { debtId: string; nextRow: DebtSch
               type="button"
               onClick={() => setAccountId(account.id)}
               className={`rounded-full px-3 py-1 text-xs ${
-                effectiveAccountId === account.id ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+                effectiveAccountId === account.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
               }`}
             >
               {account.name}
@@ -254,13 +254,13 @@ function NextPaymentCard({ debtId, nextRow }: { debtId: string; nextRow: DebtSch
           type="button"
           onClick={() => setExtra((v) => !v)}
           className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${
-            extra ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"
+            extra ? "bg-selected text-on-selected" : "bg-surface text-muted"
           }`}
         >
           <span>{dictionary.debts.payExtraToggle}</span>
           <span>{extra ? "✓" : ""}</span>
         </button>
-        {error ? <p className="text-xs text-warn-400">{error}</p> : null}
+        {error ? <p className="text-xs text-warn">{error}</p> : null}
         <button
           type="button"
           onClick={() => {
@@ -268,7 +268,7 @@ function NextPaymentCard({ debtId, nextRow }: { debtId: string; nextRow: DebtSch
             payMutation.mutate();
           }}
           disabled={amount === "" || Number(amount) <= 0 || !effectiveAccountId || payMutation.isPending}
-          className="rounded-full bg-emerald-700 py-3 text-sm font-medium text-ivory-50 disabled:opacity-50"
+          className="rounded-full bg-selected py-3 text-sm font-medium text-on-selected disabled:opacity-50"
         >
           {dictionary.debts.payButton}
         </button>
@@ -283,14 +283,14 @@ function PaymentRow({ payment }: { payment: DebtPayment }) {
   const principalShare = total > 0 ? (Number(payment.principal) / total) * 100 : 0;
 
   return (
-    <div className="rounded-xl bg-navy-900 p-3">
+    <div className="rounded-xl bg-surface p-3">
       <div className="mb-1 flex items-center justify-between text-sm">
-        <span className="text-ivory-50">{payment.paidOn}</span>
-        <span className="font-medium text-ivory-50">{formatMoney(String(total.toFixed(2)), language)}</span>
+        <span className="text-fg">{payment.paidOn}</span>
+        <span className="font-medium text-fg">{formatMoney(String(total.toFixed(2)), language)}</span>
       </div>
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-navy-800">
-        <div className="h-full bg-emerald-700" style={{ width: `${principalShare}%` }} />
-        <div className="h-full bg-warn-400" style={{ width: `${100 - principalShare}%` }} />
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-raised">
+        <div className="h-full bg-selected" style={{ width: `${principalShare}%` }} />
+        <div className="h-full bg-warn" style={{ width: `${100 - principalShare}%` }} />
       </div>
     </div>
   );

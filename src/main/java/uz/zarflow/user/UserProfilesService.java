@@ -45,7 +45,8 @@ class UserProfilesService implements UserProfiles {
     @Transactional
     public UserProfile updateSettings(UUID userId, SettingsUpdate update) {
         User user = requireActiveUser(userId);
-        user.updateSettings(update.language(), update.timezone(), update.expectedMonthlyIncome());
+        ThemePreference themePreference = update.themePreference() != null ? update.themePreference() : user.getThemePreference();
+        user.updateSettings(update.language(), update.timezone(), update.expectedMonthlyIncome(), themePreference);
         try {
             userRepository.saveAndFlush(user);
         } catch (ObjectOptimisticLockingFailureException ex) {
@@ -121,6 +122,7 @@ class UserProfilesService implements UserProfiles {
                 user.getTimezone(),
                 user.getExpectedMonthlyIncome(),
                 user.getOnboardingCompletedAt() != null,
+                user.getThemePreference(),
                 user.getCreatedAt());
     }
 

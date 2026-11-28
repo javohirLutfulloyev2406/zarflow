@@ -13,11 +13,13 @@ import type {
   AchievementCode,
   Language,
   NotificationSettings,
+  ThemePreference,
   UpdateSettingsRequest,
   UserProfile,
 } from "../api/types";
 import { getMe, updateDisplayName, updateSettings } from "../api/users";
 import { useDictionary } from "../i18n/dictionary";
+import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 import { useBackButton } from "../telegram/useBackButton";
 import { useTimezoneSearch } from "./useTimezoneSearch";
 
@@ -50,6 +52,7 @@ function ProfileForm({
   const [language, setLanguage] = useState<Language>(profile.language);
   const [timezone, setTimezone] = useState(profile.timezone);
   const [income, setIncome] = useState(profile.expectedMonthlyIncome ?? "");
+  const themePreference = useThemePreference();
   const { query, setQuery, matches } = useTimezoneSearch(profile.timezone);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -86,6 +89,7 @@ function ProfileForm({
       language,
       timezone,
       expectedMonthlyIncome: income.trim() === "" ? null : income.trim(),
+      themePreference,
     });
   }
 
@@ -94,12 +98,14 @@ function ProfileForm({
       <DisplayNameField initialValue={profile.displayName ?? ""} />
 
       <div>
-        <p className="text-xs text-slate-400">{dictionary.profile.firstName}</p>
+        <p className="text-xs text-muted">{dictionary.profile.firstName}</p>
         <p className="text-sm">{profile.firstName}</p>
       </div>
 
+      <ThemeField profile={profile} />
+
       <div>
-        <p className="mb-1 text-xs text-slate-400">{dictionary.profile.language}</p>
+        <p className="mb-1 text-xs text-muted">{dictionary.profile.language}</p>
         <div className="flex gap-2">
           {(["uz", "ru"] as const).map((lang) => (
             <button
@@ -107,7 +113,7 @@ function ProfileForm({
               type="button"
               onClick={() => setLanguage(lang)}
               className={`rounded-full px-4 py-1 text-sm ${
-                language === lang ? "bg-emerald-700 text-ivory-50" : "bg-navy-800 text-slate-400"
+                language === lang ? "bg-selected text-on-selected" : "bg-raised text-muted"
               }`}
             >
               {lang.toUpperCase()}
@@ -117,7 +123,7 @@ function ProfileForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs text-slate-400" htmlFor="timezone-search">
+        <label className="mb-1 block text-xs text-muted" htmlFor="timezone-search">
           {dictionary.profile.timezone}
         </label>
         <input
@@ -125,9 +131,9 @@ function ProfileForm({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={dictionary.profile.timezoneSearchPlaceholder}
-          className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
         />
-        <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-navy-800">
+        <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-raised">
           {matches.map((zone) => (
             <li key={zone}>
               <button
@@ -137,7 +143,7 @@ function ProfileForm({
                   setQuery(zone);
                 }}
                 className={`w-full px-3 py-1 text-left text-sm ${
-                  zone === timezone ? "text-gold-400" : "text-slate-400"
+                  zone === timezone ? "text-accent-fg" : "text-muted"
                 }`}
               >
                 {zone}
@@ -146,12 +152,12 @@ function ProfileForm({
           ))}
         </ul>
         {fieldErrors.timezone ? (
-          <p className="text-xs text-warn-400">{fieldErrors.timezone}</p>
+          <p className="text-xs text-warn">{fieldErrors.timezone}</p>
         ) : null}
       </div>
 
       <div>
-        <label className="mb-1 block text-xs text-slate-400" htmlFor="income">
+        <label className="mb-1 block text-xs text-muted" htmlFor="income">
           {dictionary.profile.expectedMonthlyIncome}
         </label>
         <input
@@ -161,26 +167,80 @@ function ProfileForm({
           value={income}
           onChange={(event) => setIncome(event.target.value)}
           placeholder={dictionary.profile.incomePlaceholder}
-          className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
         />
         {fieldErrors.expectedMonthlyIncome ? (
-          <p className="text-xs text-warn-400">{fieldErrors.expectedMonthlyIncome}</p>
+          <p className="text-xs text-warn">{fieldErrors.expectedMonthlyIncome}</p>
         ) : null}
       </div>
 
-      {message ? <p className="text-sm text-success-400">{message}</p> : null}
+      {message ? <p className="text-sm text-success">{message}</p> : null}
 
       <button
         type="button"
         onClick={handleSave}
         disabled={mutation.isPending}
-        className="rounded-full bg-emerald-700 py-3 text-sm font-medium text-ivory-50 disabled:opacity-50"
+        className="rounded-full bg-selected py-3 text-sm font-medium text-on-selected disabled:opacity-50"
       >
         {dictionary.profile.save}
       </button>
 
       <DailyReportField />
       <AchievementsField />
+    </div>
+  );
+}
+
+const THEME_OPTIONS: ThemePreference[] = ["AUTO", "LIGHT", "DARK"];
+
+function ThemeField({ profile }: { profile: UserProfile }) {
+  const dictionary = useDictionary();
+  const themePreference = useThemePreference();
+  const [message, setMessage] = useState<string | null>(null);
+
+  const mutation = useMutation({ mutationFn: (body: UpdateSettingsRequest) => updateSettings(body) });
+
+  function choose(next: ThemePreference) {
+    if (next === themePreference || mutation.isPending) {
+      return;
+    }
+    const previous = themePreference;
+    setMessage(null);
+    setThemePreference(next);
+    mutation.mutate(
+      {
+        language: profile.language,
+        timezone: profile.timezone,
+        expectedMonthlyIncome: profile.expectedMonthlyIncome,
+        themePreference: next,
+      },
+      {
+        onError: (err: unknown) => {
+          setThemePreference(previous);
+          setMessage(err instanceof ApiError ? (err.problem.detail ?? dictionary.error.generic) : dictionary.error.generic);
+        },
+      },
+    );
+  }
+
+  return (
+    <div>
+      <p className="mb-1 text-xs text-muted">{dictionary.profile.themeLabel}</p>
+      <div className="flex gap-2">
+        {THEME_OPTIONS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => choose(option)}
+            className={`rounded-full px-4 py-1 text-sm ${
+              themePreference === option ? "bg-selected text-on-selected" : "bg-raised text-muted"
+            }`}
+          >
+            {dictionary.profile.themeOption[option]}
+          </button>
+        ))}
+      </div>
+      {message ? <p className="mt-1 text-xs text-warn">{message}</p> : null}
     </div>
   );
 }
@@ -226,10 +286,10 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-navy-800 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl bg-raised p-4">
       <p className="text-sm font-medium">{dictionary.notifications.dailyReportTitle}</p>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-400">{dictionary.notifications.dailyReportEnabledLabel}</span>
+        <span className="text-xs text-muted">{dictionary.notifications.dailyReportEnabledLabel}</span>
         <button
           type="button"
           onClick={() => {
@@ -237,13 +297,13 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
             setEnabled(next);
             save(next, time, weeklyReport, monthlyReport);
           }}
-          className={`rounded-full px-4 py-1 text-xs ${enabled ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"}`}
+          className={`rounded-full px-4 py-1 text-xs ${enabled ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
           {enabled ? "ON" : "OFF"}
         </button>
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs text-slate-400" htmlFor="daily-report-time">
+        <label className="text-xs text-muted" htmlFor="daily-report-time">
           {dictionary.notifications.dailyReportTimeLabel}
         </label>
         <input
@@ -255,11 +315,11 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
             setTime(next);
             save(enabled, next, weeklyReport, monthlyReport);
           }}
-          className="rounded-lg bg-navy-900 px-3 py-1 text-sm text-ivory-50"
+          className="rounded-lg bg-surface px-3 py-1 text-sm text-fg"
         />
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-400">{dictionary.notifications.weeklyReportLabel}</span>
+        <span className="text-xs text-muted">{dictionary.notifications.weeklyReportLabel}</span>
         <button
           type="button"
           onClick={() => {
@@ -267,13 +327,13 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
             setWeeklyReport(next);
             save(enabled, time, next, monthlyReport);
           }}
-          className={`rounded-full px-4 py-1 text-xs ${weeklyReport ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"}`}
+          className={`rounded-full px-4 py-1 text-xs ${weeklyReport ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
           {weeklyReport ? "ON" : "OFF"}
         </button>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-400">{dictionary.notifications.monthlyReportLabel}</span>
+        <span className="text-xs text-muted">{dictionary.notifications.monthlyReportLabel}</span>
         <button
           type="button"
           onClick={() => {
@@ -281,12 +341,12 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
             setMonthlyReport(next);
             save(enabled, time, weeklyReport, next);
           }}
-          className={`rounded-full px-4 py-1 text-xs ${monthlyReport ? "bg-emerald-700 text-ivory-50" : "bg-navy-900 text-slate-400"}`}
+          className={`rounded-full px-4 py-1 text-xs ${monthlyReport ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
           {monthlyReport ? "ON" : "OFF"}
         </button>
       </div>
-      {message ? <p className="text-xs text-success-400">{message}</p> : null}
+      {message ? <p className="text-xs text-success">{message}</p> : null}
     </div>
   );
 }
@@ -300,7 +360,7 @@ function AchievementsField() {
   }
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <p className="mb-3 text-sm font-medium">{dictionary.achievements.title}</p>
       <div className="grid grid-cols-2 gap-2">
         {data.achievements.map((achievement) => (
@@ -317,16 +377,16 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
   return (
     <div
       className={`flex flex-col gap-1 rounded-xl p-3 text-center ${
-        achievement.unlocked ? "bg-navy-900" : "bg-navy-900 opacity-40"
+        achievement.unlocked ? "bg-surface" : "bg-surface opacity-40"
       }`}
     >
       <span className={`text-2xl ${achievement.unlocked ? "" : "grayscale"}`}>
         {achievement.unlocked ? "🏆" : "🔒"}
       </span>
-      <p className={`text-xs font-medium ${achievement.unlocked ? "text-gold-400" : "text-slate-400"}`}>
+      <p className={`text-xs font-medium ${achievement.unlocked ? "text-accent-fg" : "text-muted"}`}>
         {dictionary.achievements.codeLabel[code]}
       </p>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted">
         {achievement.unlocked ? dictionary.achievements.codeDescription[code] : dictionary.achievements.locked}
       </p>
     </div>
@@ -352,7 +412,7 @@ function DisplayNameField({ initialValue }: { initialValue: string }) {
 
   return (
     <div>
-      <label className="mb-1 block text-xs text-slate-400" htmlFor="display-name">
+      <label className="mb-1 block text-xs text-muted" htmlFor="display-name">
         {dictionary.profile.displayName}
       </label>
       <div className="flex gap-2">
@@ -362,7 +422,7 @@ function DisplayNameField({ initialValue }: { initialValue: string }) {
           onChange={(event) => setValue(event.target.value)}
           placeholder={dictionary.profile.displayNamePlaceholder}
           maxLength={50}
-          className="w-full rounded-lg bg-navy-800 px-3 py-2 text-sm text-ivory-50"
+          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
         />
         <button
           type="button"
@@ -374,12 +434,12 @@ function DisplayNameField({ initialValue }: { initialValue: string }) {
             }
           }}
           disabled={mutation.isPending || value.trim() === ""}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-ivory-50 disabled:opacity-50"
+          className="rounded-lg bg-selected px-4 py-2 text-sm font-medium text-on-selected disabled:opacity-50"
         >
           {dictionary.profile.save}
         </button>
       </div>
-      {message ? <p className="mt-1 text-xs text-success-400">{message}</p> : null}
+      {message ? <p className="mt-1 text-xs text-success">{message}</p> : null}
     </div>
   );
 }

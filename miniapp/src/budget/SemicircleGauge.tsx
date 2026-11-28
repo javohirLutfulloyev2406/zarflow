@@ -1,8 +1,8 @@
 const RADIUS = 36;
 const CIRCUMFERENCE = Math.PI * RADIUS;
-const TRACK_COLOR = "#15243a"; // navy-800
-const USED_COLOR = "#3ccb95"; // success-400
-const OVER_COLOR = "#e8a85a"; // warn-400
+const TRACK_COLOR = "var(--zf-raised)";
+const USED_COLOR = "var(--zf-success)";
+const OVER_COLOR = "var(--zf-warn)";
 
 /** usedFraction in [0,1]: how much of today's allowance has been spent. Fills left-to-right over the top. */
 export function SemicircleGauge({ usedFraction, overspent }: { usedFraction: number; overspent: boolean }) {

@@ -67,9 +67,9 @@ export function TabsLayout() {
         />
       ) : null}
       {undoId ? (
-        <div className="fixed inset-x-4 bottom-20 z-40 flex items-center justify-between rounded-xl bg-navy-800 px-4 py-3 text-sm text-ivory-50 shadow-lg">
+        <div className="fixed inset-x-4 bottom-20 z-40 flex items-center justify-between rounded-xl bg-raised px-4 py-3 text-sm text-fg shadow-lg">
           <span>{dictionary.quickAdd.savedToast}</span>
-          <button type="button" onClick={handleUndo} className="font-semibold text-gold-400">
+          <button type="button" onClick={handleUndo} className="font-semibold text-accent-fg">
             {dictionary.quickAdd.undo}
           </button>
         </div>

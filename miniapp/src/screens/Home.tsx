@@ -47,7 +47,7 @@ export function Home() {
           {habitSummary.data && habitSummary.data.currentStreak > 0 ? (
             <span
               aria-label={dictionary.home.streakLabel(habitSummary.data.currentStreak)}
-              className="rounded-full bg-navy-800 px-2 py-0.5 text-xs font-semibold text-gold-400"
+              className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-accent-fg"
             >
               🔥 {habitSummary.data.currentStreak}
             </span>
@@ -56,9 +56,9 @@ export function Home() {
         <Link
           to="/profile"
           aria-label="Profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-selected"
         >
-          <span className="font-heading text-sm font-bold text-gold-400">
+          <span className="font-heading text-sm font-bold text-accent-fg">
             {(name || "Z").charAt(0).toUpperCase()}
           </span>
         </Link>
@@ -83,19 +83,19 @@ export function Home() {
         <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard>
       ) : (
         <>
-          <div className="rounded-2xl bg-navy-800 p-4">
-            <p className="text-xs text-slate-400">{dictionary.home.todaySpent}</p>
-            <p className="font-heading text-2xl font-semibold text-ivory-50">
+          <div className="rounded-2xl bg-raised p-4">
+            <p className="text-xs text-muted">{dictionary.home.todaySpent}</p>
+            <p className="font-heading text-2xl font-semibold text-fg">
               {formatMoney(summary.data.today.total, language)}
             </p>
             <div className="mt-3 flex flex-col gap-2">
               {summary.data.today.expenses.length === 0 ? (
-                <p className="text-xs text-slate-400">{dictionary.home.noExpensesToday}</p>
+                <p className="text-xs text-muted">{dictionary.home.noExpensesToday}</p>
               ) : (
                 summary.data.today.expenses.map((expense) => (
                   <div key={expense.id} className="flex items-center justify-between text-sm">
                     <span>{categoryLabel(expense.categoryId)}</span>
-                    <span className="text-warn-400">-{formatMoney(expense.amount, language)}</span>
+                    <span className="text-warn">-{formatMoney(expense.amount, language)}</span>
                   </div>
                 ))
               )}
@@ -103,28 +103,28 @@ export function Home() {
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-navy-800 p-3 text-center">
-              <p className="text-xs text-slate-400">{dictionary.home.monthIncome}</p>
-              <p className="text-sm font-semibold text-success-400">
+            <div className="rounded-2xl bg-raised p-3 text-center">
+              <p className="text-xs text-muted">{dictionary.home.monthIncome}</p>
+              <p className="text-sm font-semibold text-success">
                 {formatMoney(summary.data.month.income, language)}
               </p>
             </div>
-            <div className="rounded-2xl bg-navy-800 p-3 text-center">
-              <p className="text-xs text-slate-400">{dictionary.home.monthExpense}</p>
-              <p className="text-sm font-semibold text-warn-400">
+            <div className="rounded-2xl bg-raised p-3 text-center">
+              <p className="text-xs text-muted">{dictionary.home.monthExpense}</p>
+              <p className="text-sm font-semibold text-warn">
                 {formatMoney(summary.data.month.expense, language)}
               </p>
             </div>
-            <div className="rounded-2xl bg-navy-800 p-3 text-center">
-              <p className="text-xs text-slate-400">{dictionary.home.monthNet}</p>
-              <p className="text-sm font-semibold text-ivory-50">
+            <div className="rounded-2xl bg-raised p-3 text-center">
+              <p className="text-xs text-muted">{dictionary.home.monthNet}</p>
+              <p className="text-sm font-semibold text-fg">
                 {formatMoney(summary.data.month.net, language)}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-navy-800 p-4">
-            <p className="mb-2 text-xs text-slate-400">{dictionary.home.balancesTitle}</p>
+          <div className="rounded-2xl bg-raised p-4">
+            <p className="mb-2 text-xs text-muted">{dictionary.home.balancesTitle}</p>
             <div className="flex flex-col gap-2">
               {summary.data.balances.map((balance) => (
                 <div key={balance.accountId} className="flex items-center justify-between text-sm">
@@ -150,15 +150,15 @@ function InsightCard({ insight }: { insight: Insight }) {
   });
 
   return (
-    <div className="flex items-start gap-3 rounded-2xl bg-navy-800 p-4">
+    <div className="flex items-start gap-3 rounded-2xl bg-raised p-4">
       <span className="text-xl">{insight.icon}</span>
-      <p className="flex-1 text-sm text-ivory-50">{insight.text}</p>
+      <p className="flex-1 text-sm text-fg">{insight.text}</p>
       <button
         type="button"
         onClick={() => dismissMutation.mutate()}
         disabled={dismissMutation.isPending}
         aria-label={dictionary.insights.dismissLabel}
-        className="text-slate-400 disabled:opacity-50"
+        className="text-muted disabled:opacity-50"
       >
         ✕
       </button>
@@ -181,15 +181,15 @@ function UpcomingPaymentsCard({ occurrences }: { occurrences: UpcomingOccurrence
   }
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
-      <p className="mb-2 text-xs text-slate-400">{dictionary.recurring.homeCardTitle}</p>
+    <div className="rounded-2xl bg-raised p-4">
+      <p className="mb-2 text-xs text-muted">{dictionary.recurring.homeCardTitle}</p>
       <div className="flex flex-col gap-2">
         {pending.map((occurrence) => {
           const dueSoon = occurrence.dueDate === today || occurrence.dueDate === tomorrow;
           return (
             <div key={occurrence.occurrenceId} className="flex items-center justify-between text-sm">
-              <span className={dueSoon ? "text-warn-400" : "text-ivory-50"}>{occurrence.ruleName}</span>
-              <span className={`text-xs ${dueSoon ? "text-warn-400" : "text-slate-400"}`}>
+              <span className={dueSoon ? "text-warn" : "text-fg"}>{occurrence.ruleName}</span>
+              <span className={`text-xs ${dueSoon ? "text-warn" : "text-muted"}`}>
                 {formatMoney(occurrence.amount, language)}
               </span>
             </div>
@@ -205,20 +205,20 @@ function DebtsCard({ debts }: { debts: Debt[] }) {
   const language = useLanguage();
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
-      <p className="mb-2 text-xs text-slate-400">{dictionary.debts.homeCardTitle}</p>
+    <div className="rounded-2xl bg-raised p-4">
+      <p className="mb-2 text-xs text-muted">{dictionary.debts.homeCardTitle}</p>
       <div className="flex flex-col gap-3">
         {debts.map((debt) => {
           const paidFraction = 1 - Number(debt.outstandingPrincipal) / Math.max(Number(debt.originalAmount), 1);
           return (
             <Link key={debt.id} to={`/debts/${debt.id}`} className="block">
               <div className="mb-1 flex items-center justify-between text-sm">
-                <span className="text-ivory-50">{debt.name}</span>
-                <span className="font-medium text-ivory-50">{formatMoney(debt.outstandingPrincipal, language)}</span>
+                <span className="text-fg">{debt.name}</span>
+                <span className="font-medium text-fg">{formatMoney(debt.outstandingPrincipal, language)}</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-navy-900">
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface">
                 <div
-                  className="h-full rounded-full bg-emerald-700"
+                  className="h-full rounded-full bg-selected"
                   style={{ width: `${Math.min(100, Math.max(0, paidFraction * 100))}%` }}
                 />
               </div>
@@ -244,25 +244,25 @@ function StrategyCard() {
   const { avalanche, snowball, recommended } = strategyQuery.data;
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <p className="mb-3 text-sm font-medium">{dictionary.debts.strategyTitle}</p>
       <div className="grid grid-cols-2 gap-2">
-        <div className={`rounded-xl p-3 ${recommended === "AVALANCHE" ? "bg-emerald-700" : "bg-navy-900"}`}>
-          <p className="text-xs text-ivory-50">{dictionary.debts.strategyAvalanche}</p>
-          <p className="mt-1 text-xs text-slate-300">
+        <div className={`rounded-xl p-3 ${recommended === "AVALANCHE" ? "bg-selected" : "bg-surface"}`}>
+          <p className="text-xs text-fg">{dictionary.debts.strategyAvalanche}</p>
+          <p className="mt-1 text-xs text-muted">
             {dictionary.debts.strategyInterestLabel}: {formatMoney(avalanche.totalInterest, language)}
           </p>
           {recommended === "AVALANCHE" ? (
-            <p className="mt-1 text-xs font-semibold text-gold-400">{dictionary.debts.strategyRecommended}</p>
+            <p className="mt-1 text-xs font-semibold text-accent-fg">{dictionary.debts.strategyRecommended}</p>
           ) : null}
         </div>
-        <div className={`rounded-xl p-3 ${recommended === "SNOWBALL" ? "bg-emerald-700" : "bg-navy-900"}`}>
-          <p className="text-xs text-ivory-50">{dictionary.debts.strategySnowball}</p>
-          <p className="mt-1 text-xs text-slate-300">
+        <div className={`rounded-xl p-3 ${recommended === "SNOWBALL" ? "bg-selected" : "bg-surface"}`}>
+          <p className="text-xs text-fg">{dictionary.debts.strategySnowball}</p>
+          <p className="mt-1 text-xs text-muted">
             {dictionary.debts.strategyInterestLabel}: {formatMoney(snowball.totalInterest, language)}
           </p>
           {recommended === "SNOWBALL" ? (
-            <p className="mt-1 text-xs font-semibold text-gold-400">{dictionary.debts.strategyRecommended}</p>
+            <p className="mt-1 text-xs font-semibold text-accent-fg">{dictionary.debts.strategyRecommended}</p>
           ) : null}
         </div>
       </div>
@@ -282,9 +282,9 @@ function BudgetHeroCard({ data }: { data: TodayBudgetResponse }) {
 
   if (!data.hasBudget) {
     return (
-      <Link to="/plan" className="block rounded-2xl bg-navy-800 p-4 text-center">
+      <Link to="/plan" className="block rounded-2xl bg-raised p-4 text-center">
         <p className="text-sm font-medium">{dictionary.budget.setupTitle}</p>
-        <p className="mt-1 text-xs font-semibold text-gold-400">{dictionary.budget.setupCta}</p>
+        <p className="mt-1 text-xs font-semibold text-accent-fg">{dictionary.budget.setupCta}</p>
       </Link>
     );
   }
@@ -294,38 +294,38 @@ function BudgetHeroCard({ data }: { data: TodayBudgetResponse }) {
   const usedFraction = dailyAllowance > 0 ? spentToday / dailyAllowance : 1;
 
   return (
-    <div className="rounded-2xl bg-navy-800 p-4">
+    <div className="rounded-2xl bg-raised p-4">
       <div className="flex items-center gap-4">
         <SemicircleGauge usedFraction={usedFraction} overspent={data.overspentToday} />
         <div className="flex-1">
           {data.overspentToday ? (
-            <p className="font-heading text-lg font-semibold text-warn-400">
+            <p className="font-heading text-lg font-semibold text-warn">
               {dictionary.budget.overspentLine(formatMoney(data.overspentAmount ?? "0.00", language))}
             </p>
           ) : (
-            <p className="font-heading text-2xl font-semibold text-ivory-50">
+            <p className="font-heading text-2xl font-semibold text-fg">
               {formatMoney(data.todayLeft ?? "0.00", language)}
             </p>
           )}
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted">
             {dictionary.budget.dailyAllowanceLabel} {formatMoney(data.dailyAllowance ?? "0.00", language)}
           </p>
         </div>
       </div>
 
       {data.forecastPositive ? (
-        <p className="mt-2 text-xs text-warn-400">
+        <p className="mt-2 text-xs text-warn">
           {dictionary.budget.forecastOverage(formatMoney(data.forecastOverage ?? "0.00", language))}
         </p>
       ) : null}
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-navy-900 p-2 text-center">
-          <p className="text-xs text-slate-400">{dictionary.budget.todaySpentTile}</p>
+        <div className="rounded-xl bg-surface p-2 text-center">
+          <p className="text-xs text-muted">{dictionary.budget.todaySpentTile}</p>
           <p className="text-sm font-semibold">{formatMoney(data.spentToday ?? "0.00", language)}</p>
         </div>
-        <div className="rounded-xl bg-navy-900 p-2 text-center">
-          <p className="text-xs text-slate-400">{dictionary.budget.tomorrowTile}</p>
+        <div className="rounded-xl bg-surface p-2 text-center">
+          <p className="text-xs text-muted">{dictionary.budget.tomorrowTile}</p>
           <p className="text-sm font-semibold">
             {data.tomorrowAllowance ? `≈ ${formatMoney(data.tomorrowAllowance, language)}` : "—"}
           </p>
