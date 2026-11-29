@@ -108,7 +108,14 @@ export interface Dictionary {
     incomePlaceholder: string;
     save: string;
     saved: string;
+    saveFailed: string;
     conflict: string;
+    sections: {
+      general: string;
+      appearance: string;
+      finance: string;
+      help: string;
+    };
     themeLabel: string;
     themeOption: Record<ThemePreference, string>;
     helpVideoLabel: string;
@@ -281,6 +288,7 @@ export interface Dictionary {
     originalAmountRequired: string;
     termMonthsRequired: string;
     everyNDaysRequired: string;
+    incomeInvalid: string;
   };
 }
 
@@ -388,7 +396,14 @@ const uz: Dictionary = {
     incomePlaceholder: "Masalan: 8500000",
     save: "Saqlash",
     saved: "Saqlandi",
+    saveFailed: "Saqlab bo'lmadi. Qayta urinib ko'ring.",
     conflict: "Ma'lumotlar boshqa joyda o'zgartirildi. Qayta yuklandi.",
+    sections: {
+      general: "Asosiy",
+      appearance: "Ko'rinish",
+      finance: "Moliya",
+      help: "Yordam",
+    },
     themeLabel: "Mavzu",
     themeOption: { AUTO: "Avtomatik", LIGHT: "Kunduzgi", DARK: "Tungi" },
     helpVideoLabel: "🎬 Qo'llanma videosi",
@@ -580,6 +595,7 @@ const uz: Dictionary = {
     originalAmountRequired: "Kredit summasini kiriting",
     termMonthsRequired: "Muddatni kiriting",
     everyNDaysRequired: "Necha kunda ekanini kiriting",
+    incomeInvalid: "To'g'ri summa kiriting",
   },
 };
 
@@ -687,7 +703,14 @@ const ru: Dictionary = {
     incomePlaceholder: "Например: 8500000",
     save: "Сохранить",
     saved: "Сохранено",
+    saveFailed: "Не удалось сохранить. Попробуйте ещё раз.",
     conflict: "Данные были изменены в другом месте. Перезагружено.",
+    sections: {
+      general: "Основное",
+      appearance: "Внешний вид",
+      finance: "Финансы",
+      help: "Помощь",
+    },
     themeLabel: "Тема",
     themeOption: { AUTO: "Авто", LIGHT: "Светлая", DARK: "Тёмная" },
     helpVideoLabel: "🎬 Видеоинструкция",
@@ -879,6 +902,7 @@ const ru: Dictionary = {
     originalAmountRequired: "Введите сумму кредита",
     termMonthsRequired: "Укажите срок в месяцах",
     everyNDaysRequired: "Укажите периодичность в днях",
+    incomeInvalid: "Введите корректную сумму",
   },
 };
 
@@ -986,7 +1010,14 @@ const en: Dictionary = {
     incomePlaceholder: "e.g. 8500000",
     save: "Save",
     saved: "Saved",
+    saveFailed: "Couldn't save. Please try again.",
     conflict: "The data was changed elsewhere. Reloaded.",
+    sections: {
+      general: "General",
+      appearance: "Appearance",
+      finance: "Finance",
+      help: "Help",
+    },
     themeLabel: "Theme",
     themeOption: { AUTO: "Auto", LIGHT: "Light", DARK: "Dark" },
     helpVideoLabel: "🎬 Tutorial video",
@@ -1178,6 +1209,7 @@ const en: Dictionary = {
     originalAmountRequired: "Enter the loan amount",
     termMonthsRequired: "Enter the term in months",
     everyNDaysRequired: "Enter how many days",
+    incomeInvalid: "Enter a valid amount",
   },
 };
 
