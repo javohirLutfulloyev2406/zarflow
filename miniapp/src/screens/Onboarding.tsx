@@ -28,8 +28,15 @@ export function Onboarding() {
     },
   });
 
+  const step1Hint =
+    accountName.trim() === ""
+      ? dictionary.validation.accountNameRequired
+      : initialBalance.trim() === ""
+        ? dictionary.validation.initialBalanceRequired
+        : null;
+
   function handleNext() {
-    if (!accountName.trim() || initialBalance.trim() === "") {
+    if (step1Hint) {
       return;
     }
     setError(null);
@@ -99,11 +106,16 @@ export function Onboarding() {
           <button
             type="button"
             onClick={handleNext}
-            disabled={!accountName.trim() || initialBalance.trim() === ""}
+            disabled={step1Hint !== null}
             className="rounded-full bg-accent py-3 text-sm font-semibold text-on-accent disabled:opacity-50"
           >
             {dictionary.onboarding.next}
           </button>
+          {step1Hint ? (
+            <p role="status" aria-live="polite" className="text-sm text-muted">
+              {step1Hint}
+            </p>
+          ) : null}
         </>
       ) : (
         <>

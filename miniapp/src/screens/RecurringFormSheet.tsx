@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { archiveRecurringRule, createRecurringRule, updateRecurringRule } from "../api/recurring";
 import { ApiError } from "../api/problemDetail";
 import type { Account, Category, RecurringKind, RecurringRule, RecurringSchedule } from "../api/types";
 import { categoryName } from "../categories/categoryName";
+import { FormField, FormFieldGroup } from "../components/FormField";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { todayKey } from "../analytics/month";
@@ -40,6 +41,24 @@ export function RecurringFormSheet({
 
   const categoryType = kind === "INCOME" ? "INCOME" : "EXPENSE";
   const relevantCategories = categories.filter((c) => c.type === categoryType);
+
+  const nameMissing = name.trim() === "";
+  const amountMissing = amount === "" || amount === "0";
+  const accountMissing = accountId === null;
+  const categoryMissing = kind !== "LOAN" && categoryId === null;
+  const everyNDaysMissing = schedule === "EVERY_N_DAYS" && everyNDays <= 0;
+
+  const validationHint = nameMissing
+    ? dictionary.validation.nameRequired
+    : amountMissing
+      ? dictionary.validation.amountRequired
+      : accountMissing
+        ? dictionary.validation.accountRequired
+        : categoryMissing
+          ? dictionary.validation.categoryRequired
+          : everyNDaysMissing
+            ? dictionary.validation.everyNDaysRequired
+            : null;
 
   const canSave =
     name.trim() !== "" &&
@@ -133,7 +152,7 @@ export function RecurringFormSheet({
           </div>
         )}
 
-        <Field label={dictionary.recurring.nameLabel}>
+        <FormField label={dictionary.recurring.nameLabel}>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -141,9 +160,9 @@ export function RecurringFormSheet({
             maxLength={60}
             className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
-        <Field label={dictionary.recurring.amountLabel}>
+        <FormField label={dictionary.recurring.amountLabel}>
           <input
             value={amount}
             onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ""))}
@@ -151,10 +170,10 @@ export function RecurringFormSheet({
             placeholder="0"
             className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
         {kind !== "LOAN" && (
-          <Field label={dictionary.recurring.categoryLabel}>
+          <FormFieldGroup label={dictionary.recurring.categoryLabel}>
             <div className="flex flex-wrap gap-2">
               {relevantCategories.map((category) => (
                 <button
@@ -169,10 +188,10 @@ export function RecurringFormSheet({
                 </button>
               ))}
             </div>
-          </Field>
+          </FormFieldGroup>
         )}
 
-        <Field label={dictionary.recurring.accountLabel}>
+        <FormFieldGroup label={dictionary.recurring.accountLabel}>
           <div className="flex flex-wrap gap-2">
             {accounts.map((account) => (
               <button
@@ -187,9 +206,9 @@ export function RecurringFormSheet({
               </button>
             ))}
           </div>
-        </Field>
+        </FormFieldGroup>
 
-        <Field label={dictionary.recurring.scheduleFieldLabel}>
+        <FormFieldGroup label={dictionary.recurring.scheduleFieldLabel}>
           <div className="flex gap-2">
             {(["MONTHLY", "WEEKLY", "EVERY_N_DAYS"] as RecurringSchedule[]).map((s) => (
               <button
@@ -204,10 +223,10 @@ export function RecurringFormSheet({
               </button>
             ))}
           </div>
-        </Field>
+        </FormFieldGroup>
 
         {schedule === "MONTHLY" && (
-          <Field label={dictionary.recurring.dayOfMonthLabel}>
+          <FormField label={dictionary.recurring.dayOfMonthLabel}>
             <input
               type="number"
               min={1}
@@ -216,11 +235,11 @@ export function RecurringFormSheet({
               onChange={(event) => setDayOfMonth(Number(event.target.value))}
               className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
         {schedule === "WEEKLY" && (
-          <Field label={dictionary.recurring.dayOfWeekLabel}>
+          <FormFieldGroup label={dictionary.recurring.dayOfWeekLabel}>
             <div className="flex gap-1">
               {dictionary.recurring.weekdayShort.map((label, index) => {
                 const isoDay = index + 1;
@@ -238,11 +257,11 @@ export function RecurringFormSheet({
                 );
               })}
             </div>
-          </Field>
+          </FormFieldGroup>
         )}
 
         {schedule === "EVERY_N_DAYS" && (
-          <Field label={dictionary.recurring.everyNDaysLabel}>
+          <FormField label={dictionary.recurring.everyNDaysLabel}>
             <input
               type="number"
               min={1}
@@ -250,21 +269,21 @@ export function RecurringFormSheet({
               onChange={(event) => setEveryNDays(Number(event.target.value))}
               className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
         {!editing && (
-          <Field label={dictionary.recurring.startDateLabel}>
+          <FormField label={dictionary.recurring.startDateLabel}>
             <input
               type="date"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
               className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
-        <Field label={dictionary.recurring.remindDaysBeforeLabel}>
+        <FormField label={dictionary.recurring.remindDaysBeforeLabel}>
           <input
             type="number"
             min={0}
@@ -273,7 +292,7 @@ export function RecurringFormSheet({
             onChange={(event) => setRemindDaysBefore(Number(event.target.value))}
             className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
         <button
           type="button"
@@ -308,16 +327,12 @@ export function RecurringFormSheet({
             {dictionary.recurring.save}
           </button>
         </div>
+        {validationHint ? (
+          <p role="status" aria-live="polite" className="text-sm text-muted">
+            {validationHint}
+          </p>
+        ) : null}
       </div>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="mb-1 text-xs text-muted">{label}</p>
-      {children}
     </div>
   );
 }

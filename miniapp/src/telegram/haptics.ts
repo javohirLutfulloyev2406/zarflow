@@ -11,3 +11,9 @@ export function hapticLightImpact(): void {
     hapticFeedback.impactOccurred("light");
   }
 }
+
+export function hapticError(): void {
+  if (hapticFeedback.notificationOccurred.isAvailable()) {
+    hapticFeedback.notificationOccurred("error");
+  }
+}

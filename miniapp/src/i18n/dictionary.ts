@@ -269,6 +269,19 @@ export interface Dictionary {
     subtitle: string;
     openBot: string;
   };
+  validation: {
+    nameRequired: string;
+    amountRequired: string;
+    categoryRequired: string;
+    accountRequired: string;
+    toAccountRequired: string;
+    sameAccount: string;
+    accountNameRequired: string;
+    initialBalanceRequired: string;
+    originalAmountRequired: string;
+    termMonthsRequired: string;
+    everyNDaysRequired: string;
+  };
 }
 
 const uz: Dictionary = {
@@ -554,6 +567,19 @@ const uz: Dictionary = {
   outsideTelegram: {
     subtitle: "Ilovani Telegram orqali oching.",
     openBot: "Botni ochish",
+  },
+  validation: {
+    nameRequired: "Nomini kiriting",
+    amountRequired: "Summani kiriting",
+    categoryRequired: "Kategoriyani tanlang",
+    accountRequired: "Hisobni tanlang",
+    toAccountRequired: "Qaysi hisobga o'tkazishni tanlang",
+    sameAccount: "Hisoblar har xil bo'lishi kerak",
+    accountNameRequired: "Hisob nomini kiriting",
+    initialBalanceRequired: "Boshlang'ich qoldiqni kiriting",
+    originalAmountRequired: "Kredit summasini kiriting",
+    termMonthsRequired: "Muddatni kiriting",
+    everyNDaysRequired: "Necha kunda ekanini kiriting",
   },
 };
 
@@ -841,6 +867,19 @@ const ru: Dictionary = {
     subtitle: "Откройте приложение через Telegram.",
     openBot: "Открыть бота",
   },
+  validation: {
+    nameRequired: "Введите название",
+    amountRequired: "Введите сумму",
+    categoryRequired: "Выберите категорию",
+    accountRequired: "Выберите счёт",
+    toAccountRequired: "Выберите счёт назначения",
+    sameAccount: "Счета должны отличаться",
+    accountNameRequired: "Введите название счёта",
+    initialBalanceRequired: "Введите начальный баланс",
+    originalAmountRequired: "Введите сумму кредита",
+    termMonthsRequired: "Укажите срок в месяцах",
+    everyNDaysRequired: "Укажите периодичность в днях",
+  },
 };
 
 const en: Dictionary = {
@@ -1126,6 +1165,19 @@ const en: Dictionary = {
   outsideTelegram: {
     subtitle: "Open the app through Telegram.",
     openBot: "Open the bot",
+  },
+  validation: {
+    nameRequired: "Enter a name",
+    amountRequired: "Enter an amount",
+    categoryRequired: "Choose a category",
+    accountRequired: "Choose an account",
+    toAccountRequired: "Choose the destination account",
+    sameAccount: "Accounts must be different",
+    accountNameRequired: "Enter an account name",
+    initialBalanceRequired: "Enter the starting balance",
+    originalAmountRequired: "Enter the loan amount",
+    termMonthsRequired: "Enter the term in months",
+    everyNDaysRequired: "Enter how many days",
   },
 };
 

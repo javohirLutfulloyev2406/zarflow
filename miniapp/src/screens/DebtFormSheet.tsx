@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { createDebt, updateDebt } from "../api/debts";
 import { ApiError } from "../api/problemDetail";
 import type { Debt, DebtInterestMethod, DebtType } from "../api/types";
+import { FormField, FormFieldGroup } from "../components/FormField";
 import { useDictionary } from "../i18n/dictionary";
 import { todayKey } from "../analytics/month";
 
@@ -24,6 +25,18 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
   const [termMonths, setTermMonths] = useState("12");
   const [paymentDay, setPaymentDay] = useState(editing?.paymentDay ?? 10);
   const [error, setError] = useState<string | null>(null);
+
+  const nameMissing = name.trim() === "";
+  const originalAmountMissing = !editing && (originalAmount === "" || Number(originalAmount) <= 0);
+  const termMonthsMissing = !editing && Number(termMonths) <= 0;
+
+  const validationHint = nameMissing
+    ? dictionary.validation.nameRequired
+    : originalAmountMissing
+      ? dictionary.validation.originalAmountRequired
+      : termMonthsMissing
+        ? dictionary.validation.termMonthsRequired
+        : null;
 
   const canSave =
     name.trim() !== "" &&
@@ -71,7 +84,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
           {editing ? dictionary.debts.formTitleEdit : dictionary.debts.formTitleNew}
         </p>
 
-        <Field label={dictionary.debts.nameLabel}>
+        <FormField label={dictionary.debts.nameLabel}>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -79,18 +92,18 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
             maxLength={60}
             className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
-        <Field label={dictionary.debts.lenderLabel}>
+        <FormField label={dictionary.debts.lenderLabel}>
           <input
             value={lender}
             onChange={(event) => setLender(event.target.value)}
             className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
         {!editing && (
-          <Field label={dictionary.debts.typeFieldLabel}>
+          <FormFieldGroup label={dictionary.debts.typeFieldLabel}>
             <div className="flex flex-wrap gap-2">
               {TYPES.map((t) => (
                 <button
@@ -105,11 +118,11 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
                 </button>
               ))}
             </div>
-          </Field>
+          </FormFieldGroup>
         )}
 
         {!editing && (
-          <Field label={dictionary.debts.originalAmountLabel}>
+          <FormField label={dictionary.debts.originalAmountLabel}>
             <input
               value={originalAmount}
               onChange={(event) => setOriginalAmount(event.target.value.replace(/[^\d]/g, ""))}
@@ -117,19 +130,19 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               placeholder="0"
               className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
-        <Field label={dictionary.debts.annualRateLabel}>
+        <FormField label={dictionary.debts.annualRateLabel}>
           <input
             value={annualRate}
             onChange={(event) => setAnnualRate(event.target.value.replace(/[^\d.]/g, ""))}
             inputMode="decimal"
             className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
-        <Field label={dictionary.debts.interestMethodFieldLabel}>
+        <FormFieldGroup label={dictionary.debts.interestMethodFieldLabel}>
           <div className="flex gap-2">
             {METHODS.map((m) => (
               <button
@@ -144,21 +157,21 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               </button>
             ))}
           </div>
-        </Field>
+        </FormFieldGroup>
 
         {!editing && (
-          <Field label={dictionary.debts.startDateLabel}>
+          <FormField label={dictionary.debts.startDateLabel}>
             <input
               type="date"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
               className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
         {!editing && (
-          <Field label={dictionary.debts.termMonthsLabel}>
+          <FormField label={dictionary.debts.termMonthsLabel}>
             <input
               type="number"
               min={1}
@@ -167,10 +180,10 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
               onChange={(event) => setTermMonths(event.target.value)}
               className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
             />
-          </Field>
+          </FormField>
         )}
 
-        <Field label={dictionary.debts.paymentDayLabel}>
+        <FormField label={dictionary.debts.paymentDayLabel}>
           <input
             type="number"
             min={1}
@@ -179,7 +192,7 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
             onChange={(event) => setPaymentDay(Number(event.target.value))}
             className="w-24 rounded-lg bg-surface px-3 py-2 text-sm text-fg"
           />
-        </Field>
+        </FormField>
 
         {error ? <p className="text-xs text-warn">{error}</p> : null}
 
@@ -191,16 +204,12 @@ export function DebtFormSheet({ onClose, editing }: { onClose: () => void; editi
         >
           {dictionary.debts.save}
         </button>
+        {validationHint ? (
+          <p role="status" aria-live="polite" className="text-sm text-muted">
+            {validationHint}
+          </p>
+        ) : null}
       </div>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="mb-1 text-xs text-muted">{label}</p>
-      {children}
     </div>
   );
 }
