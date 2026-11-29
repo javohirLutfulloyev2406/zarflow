@@ -190,7 +190,7 @@ class TelegramUpdateService {
         switch (command) {
             case "/start" -> replyWithAppButton(chatId, locale, "bot.start", loginResult.firstName());
             case "/app" -> replyWithAppButton(chatId, locale, "bot.app");
-            case "/help" -> reply(chatId, locale, "bot.help");
+            case "/help" -> replyWithVideoButton(chatId, locale, "bot.help");
             case "/today" -> runOnboarded(chatId, userId, locale, () -> handleToday(chatId, userId, locale));
             case "/balance" -> runOnboarded(chatId, userId, locale, () -> handleBalance(chatId, userId, locale));
             case "/undo" -> runOnboarded(chatId, userId, locale, () -> handleUndo(chatId, userId, locale));
@@ -1399,6 +1399,24 @@ class TelegramUpdateService {
     private void reply(long chatId, Locale locale, String messageKey) {
         String text = messageSource.getMessage(messageKey, null, locale);
         sendSafely(chatId, text, null, messageKey);
+    }
+
+    /** Same tutorial video served by the Mini App's Profile > Help screen -- one asset, two entry points. */
+    private void replyWithVideoButton(long chatId, Locale locale, String messageKey) {
+        String text = messageSource.getMessage(messageKey, null, locale);
+        String buttonText = messageSource.getMessage("bot.help-video-button", null, locale);
+        InlineKeyboardButton button = InlineKeyboardButton.builder()
+                .text(buttonText)
+                .url(videoUrl())
+                .build();
+        InlineKeyboardMarkup markup = new InlineKeyboardMarkup(List.of(new InlineKeyboardRow(button)));
+        sendSafely(chatId, text, markup, messageKey);
+    }
+
+    private String videoUrl() {
+        String base = properties.miniAppUrl();
+        String trimmed = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+        return trimmed + "/media/tutorial.mp4";
     }
 
     private void sendSafely(long chatId, String text, InlineKeyboardMarkup markup, String messageKey) {

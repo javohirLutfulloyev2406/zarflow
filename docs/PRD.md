@@ -775,3 +775,6 @@ Qoidalar: kuniga ko'pi bilan 1 ta insight xabari botda; qolganlari Mini App'da. 
    2026-11-29
    Uchinchi til: ingliz (Mini App va bot xabarlari to'liq)
    Owner request
+   2026-11-29
+   Foydalanish bo'yicha qo'llanma video: Profile > Yordam va bot /help tugmasi
+   Foydalanuvchilar ko'p funksiyada chalkashib qolmasligi uchun

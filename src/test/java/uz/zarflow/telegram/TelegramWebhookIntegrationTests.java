@@ -186,7 +186,7 @@ class TelegramWebhookIntegrationTests {
     }
 
     @Test
-    void helpCommandRepliesWithPlainText() {
+    void helpCommandRepliesWithVideoButton() {
         long chatId = uniqueId();
         String body = TelegramUpdateTestSupport.privateMessageUpdate(
                 uniqueId(), chatId, chatId, "Ali", null, null, "uz", "/help");
@@ -194,8 +194,8 @@ class TelegramWebhookIntegrationTests {
         post(body);
 
         FakeTelegramGateway.SentMessage sent = lastSentTo(chatId);
-        assertThat(sent.replyMarkup()).isNull();
         assertThat(sent.text()).isNotBlank();
+        assertThat(FakeTelegramGateway.urlOf(sent)).isEqualTo(miniAppUrl + "/media/tutorial.mp4");
     }
 
     @Test
