@@ -21,6 +21,7 @@ import { getMe, updateDisplayName, updateSettings } from "../api/users";
 import { useDictionary } from "../i18n/dictionary";
 import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 import { useBackButton } from "../telegram/useBackButton";
+import { HelpVideoSheet } from "./HelpVideoSheet";
 import { useTimezoneSearch } from "./useTimezoneSearch";
 
 export function Profile() {
@@ -56,6 +57,7 @@ function ProfileForm({
   const { query, setQuery, matches } = useTimezoneSearch(profile.timezone);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (body: UpdateSettingsRequest) => updateSettings(body),
@@ -96,6 +98,15 @@ function ProfileForm({
   return (
     <div className="flex flex-col gap-4">
       <DisplayNameField initialValue={profile.displayName ?? ""} />
+
+      <button
+        type="button"
+        onClick={() => setShowHelp(true)}
+        className="rounded-2xl bg-raised px-4 py-3 text-left text-sm font-medium text-fg"
+      >
+        {dictionary.profile.helpVideoLabel}
+      </button>
+      {showHelp ? <HelpVideoSheet onClose={() => setShowHelp(false)} /> : null}
 
       <div>
         <p className="text-xs text-muted">{dictionary.profile.firstName}</p>

@@ -106,6 +106,8 @@ export interface Dictionary {
     conflict: string;
     themeLabel: string;
     themeOption: Record<ThemePreference, string>;
+    helpVideoLabel: string;
+    helpVideoClose: string;
   };
   namePrompt: {
     title: string;
@@ -351,6 +353,8 @@ const uz: Dictionary = {
     conflict: "Ma'lumotlar boshqa joyda o'zgartirildi. Qayta yuklandi.",
     themeLabel: "Mavzu",
     themeOption: { AUTO: "Avtomatik", LIGHT: "Kunduzgi", DARK: "Tungi" },
+    helpVideoLabel: "🎬 Qo'llanma videosi",
+    helpVideoClose: "Yopish",
   },
   namePrompt: {
     title: "Sizni ilovada qanday ism bilan chaqiramiz?",
@@ -615,6 +619,8 @@ const ru: Dictionary = {
     conflict: "Данные были изменены в другом месте. Перезагружено.",
     themeLabel: "Тема",
     themeOption: { AUTO: "Авто", LIGHT: "Светлая", DARK: "Тёмная" },
+    helpVideoLabel: "🎬 Видеоинструкция",
+    helpVideoClose: "Закрыть",
   },
   namePrompt: {
     title: "Как вас называть в приложении?",
@@ -879,6 +885,8 @@ const en: Dictionary = {
     conflict: "The data was changed elsewhere. Reloaded.",
     themeLabel: "Theme",
     themeOption: { AUTO: "Auto", LIGHT: "Light", DARK: "Dark" },
+    helpVideoLabel: "🎬 Tutorial video",
+    helpVideoClose: "Close",
   },
   namePrompt: {
     title: "What should we call you in the app?",

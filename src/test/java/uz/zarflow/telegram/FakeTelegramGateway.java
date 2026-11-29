@@ -111,6 +111,18 @@ class FakeTelegramGateway implements TelegramGateway {
                 .orElse(null);
     }
 
+    static String urlOf(SentMessage message) {
+        if (message.replyMarkup() == null) {
+            return null;
+        }
+        return message.replyMarkup().getKeyboard().stream()
+                .flatMap(List::stream)
+                .filter(button -> button.getUrl() != null)
+                .map(button -> button.getUrl())
+                .findFirst()
+                .orElse(null);
+    }
+
     record SentMessage(long chatId, String text, InlineKeyboardMarkup replyMarkup) {
     }
 
