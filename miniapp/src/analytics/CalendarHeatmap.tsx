@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
-import type { AnalyticsCalendarDay } from "../api/types";
+import type { AnalyticsCalendarDay, Language } from "../api/types";
+import { formatMoney } from "../money/formatMoney";
 import { HEATMAP_COLOR } from "./colors";
 import { parseMonthKey, todayKey } from "./month";
 
@@ -10,6 +11,7 @@ interface CalendarHeatmapProps {
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
   weekdayLabels: string[];
+  language: Language;
 }
 
 /** One hue (the warn token), light-to-dark via opacity -- sequential, not categorical. */
@@ -24,9 +26,10 @@ function intensityFor(expense: number, max: number): number {
   return 0.25;
 }
 
-export function CalendarHeatmap({ monthKey, days, selectedDate, onSelectDate, weekdayLabels }: CalendarHeatmapProps) {
+export function CalendarHeatmap({ monthKey, days, selectedDate, onSelectDate, weekdayLabels, language }: CalendarHeatmapProps) {
   const { year, month } = parseMonthKey(monthKey);
   const today = todayKey();
+  const locale = language === "ru" ? "ru-RU" : language === "en" ? "en-US" : "uz-UZ";
 
   const byDate = useMemo(() => {
     const map = new Map<string, AnalyticsCalendarDay>();
@@ -66,11 +69,16 @@ export function CalendarHeatmap({ monthKey, days, selectedDate, onSelectDate, we
           const intensity = intensityFor(expense, maxExpense);
           const isToday = cell.date === today;
           const isSelected = cell.date === selectedDate;
+          const dateLabel = new Date(`${cell.date}T00:00:00`).toLocaleDateString(locale, {
+            day: "numeric",
+            month: "long",
+          });
           return (
             <button
               key={cell.date}
               type="button"
               onClick={() => onSelectDate(cell.date as string)}
+              aria-label={`${dateLabel} — ${formatMoney(String(expense), language)}`}
               className={`flex aspect-square items-center justify-center rounded-lg text-xs ${
                 isToday ? "ring-2 ring-accent" : ""
               } ${isSelected ? "ring-2 ring-fg" : ""}`}

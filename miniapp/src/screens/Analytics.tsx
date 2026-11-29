@@ -42,7 +42,7 @@ export function Analytics() {
         <button
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, -1))}
-          aria-label="previous month"
+          aria-label={dictionary.history.previousMonth}
           className="px-3 text-lg text-muted"
         >
           ‹
@@ -51,7 +51,7 @@ export function Analytics() {
         <button
           type="button"
           onClick={() => setMonth((m) => shiftMonth(m, 1))}
-          aria-label="next month"
+          aria-label={dictionary.history.nextMonth}
           className="px-3 text-lg text-muted"
         >
           ›

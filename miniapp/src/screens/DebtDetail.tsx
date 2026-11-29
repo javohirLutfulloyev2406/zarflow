@@ -69,7 +69,7 @@ function DebtDetailBody({ id, debt }: { id: string; debt: Debt; onBack: () => vo
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-lg font-semibold">{debt.name}</h1>
-        <button type="button" onClick={() => setShowEdit(true)} aria-label={dictionary.debts.save} className="text-lg text-accent-fg">
+        <button type="button" onClick={() => setShowEdit(true)} aria-label={dictionary.debts.edit} className="text-lg text-accent-fg">
           ✎
         </button>
       </div>

@@ -16,3 +16,27 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+@layer utilities {
+  @keyframes zf-countdown-shrink {
+    from {
+      width: 100%;
+    }
+    to {
+      width: 0%;
+    }
+  }
+
+  .zf-countdown-bar {
+    animation-name: zf-countdown-shrink;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zf-countdown-bar {
+      animation: none;
+      display: none;
+    }
+  }
+}

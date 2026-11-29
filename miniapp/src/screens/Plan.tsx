@@ -164,7 +164,7 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
           setMessage(null);
           mutation.mutate();
         }}
-        disabled={mutation.isPending}
+        disabled={mutation.isPending || freeBudget < 0}
         className="rounded-full bg-selected py-3 text-sm font-medium text-on-selected disabled:opacity-50"
       >
         {dictionary.budget.save}
