@@ -37,26 +37,32 @@ class TelegramBotStartupRunnerTest {
         assertThat(gateway.setChatMenuButtonCalls()).hasSize(1);
         assertThat(gateway.setChatMenuButtonCalls().get(0).webAppUrl()).isEqualTo("https://example.test/app");
 
-        assertThat(gateway.setMyCommandsCalls()).hasSize(2);
+        assertThat(gateway.setMyCommandsCalls()).hasSize(3);
         assertThat(gateway.setMyCommandsCalls()).anyMatch(call -> call.languageCode() == null);
         assertThat(gateway.setMyCommandsCalls()).anyMatch(call -> "ru".equals(call.languageCode()));
+        assertThat(gateway.setMyCommandsCalls()).anyMatch(call -> "en".equals(call.languageCode()));
 
-        assertThat(gateway.setMyNameCalls()).hasSize(2);
+        assertThat(gateway.setMyNameCalls()).hasSize(3);
         assertThat(gateway.setMyNameCalls()).allMatch(call -> "ZarFlow".equals(call.name()));
         assertThat(gateway.setMyNameCalls()).anyMatch(call -> call.languageCode() == null);
         assertThat(gateway.setMyNameCalls()).anyMatch(call -> "ru".equals(call.languageCode()));
+        assertThat(gateway.setMyNameCalls()).anyMatch(call -> "en".equals(call.languageCode()));
 
-        assertThat(gateway.setMyShortDescriptionCalls()).hasSize(2);
+        assertThat(gateway.setMyShortDescriptionCalls()).hasSize(3);
         assertThat(gateway.setMyShortDescriptionCalls()).anyMatch(call -> call.languageCode() == null
                 && call.shortDescription().startsWith("Pul oqimingiz"));
         assertThat(gateway.setMyShortDescriptionCalls()).anyMatch(call -> "ru".equals(call.languageCode())
                 && call.shortDescription().startsWith("Деньги под контролем"));
+        assertThat(gateway.setMyShortDescriptionCalls()).anyMatch(call -> "en".equals(call.languageCode())
+                && call.shortDescription().startsWith("Your money"));
 
-        assertThat(gateway.setMyDescriptionCalls()).hasSize(2);
+        assertThat(gateway.setMyDescriptionCalls()).hasSize(3);
         assertThat(gateway.setMyDescriptionCalls()).anyMatch(call -> call.languageCode() == null
                 && call.description().contains("/start bosing"));
         assertThat(gateway.setMyDescriptionCalls()).anyMatch(call -> "ru".equals(call.languageCode())
                 && call.description().contains("Нажмите /start"));
+        assertThat(gateway.setMyDescriptionCalls()).anyMatch(call -> "en".equals(call.languageCode())
+                && call.description().contains("Tap /start"));
     }
 
     @Test
@@ -72,10 +78,10 @@ class TelegramBotStartupRunnerTest {
         runner.registerWithTelegram();
 
         assertThat(gateway.setChatMenuButtonCalls()).hasSize(1);
-        assertThat(gateway.setMyCommandsCalls()).hasSize(2);
-        assertThat(gateway.setMyNameCalls()).hasSize(2);
-        assertThat(gateway.setMyShortDescriptionCalls()).hasSize(2);
-        assertThat(gateway.setMyDescriptionCalls()).hasSize(2);
+        assertThat(gateway.setMyCommandsCalls()).hasSize(3);
+        assertThat(gateway.setMyNameCalls()).hasSize(3);
+        assertThat(gateway.setMyShortDescriptionCalls()).hasSize(3);
+        assertThat(gateway.setMyDescriptionCalls()).hasSize(3);
     }
 
     @Test

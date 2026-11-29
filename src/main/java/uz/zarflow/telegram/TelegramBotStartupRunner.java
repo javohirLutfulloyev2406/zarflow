@@ -41,6 +41,17 @@ class TelegramBotStartupRunner implements ApplicationRunner {
             new BotCommand("app", "Открыть приложение ZarFlow"),
             new BotCommand("help", "Помощь"));
 
+    private static final List<BotCommand> COMMANDS_EN = List.of(
+            new BotCommand("start", "Start the bot"),
+            new BotCommand("today", "Today's income and expenses"),
+            new BotCommand("week", "Weekly report"),
+            new BotCommand("month", "Monthly report"),
+            new BotCommand("balance", "Account balances"),
+            new BotCommand("debt", "Your debts"),
+            new BotCommand("undo", "Undo the last entry"),
+            new BotCommand("app", "Open the ZarFlow app"),
+            new BotCommand("help", "Help"));
+
     private final TelegramGateway gateway;
     private final TelegramBotProperties properties;
     private final MessageSource messageSource;
@@ -68,16 +79,22 @@ class TelegramBotStartupRunner implements ApplicationRunner {
         tryRun("setChatMenuButton", () -> gateway.setChatMenuButton("ZarFlow", properties.miniAppUrl()));
         tryRun("setMyCommands(uz/default)", () -> gateway.setMyCommands(COMMANDS_UZ, null));
         tryRun("setMyCommands(ru)", () -> gateway.setMyCommands(COMMANDS_RU, "ru"));
+        tryRun("setMyCommands(en)", () -> gateway.setMyCommands(COMMANDS_EN, "en"));
         tryRun("setMyName(default)", () -> gateway.setMyName("ZarFlow", null));
         tryRun("setMyName(ru)", () -> gateway.setMyName("ZarFlow", "ru"));
+        tryRun("setMyName(en)", () -> gateway.setMyName("ZarFlow", "en"));
         tryRun("setMyShortDescription(uz/default)", () -> gateway.setMyShortDescription(
                 messageSource.getMessage("bot.my-short-description", null, Locale.of("uz")), null));
         tryRun("setMyShortDescription(ru)", () -> gateway.setMyShortDescription(
                 messageSource.getMessage("bot.my-short-description", null, Locale.of("ru")), "ru"));
+        tryRun("setMyShortDescription(en)", () -> gateway.setMyShortDescription(
+                messageSource.getMessage("bot.my-short-description", null, Locale.of("en")), "en"));
         tryRun("setMyDescription(uz/default)", () -> gateway.setMyDescription(
                 messageSource.getMessage("bot.my-description", null, Locale.of("uz")), null));
         tryRun("setMyDescription(ru)", () -> gateway.setMyDescription(
                 messageSource.getMessage("bot.my-description", null, Locale.of("ru")), "ru"));
+        tryRun("setMyDescription(en)", () -> gateway.setMyDescription(
+                messageSource.getMessage("bot.my-description", null, Locale.of("en")), "en"));
     }
 
     private String webhookUrl() {

@@ -772,3 +772,6 @@ Qoidalar: kuniga ko'pi bilan 1 ta insight xabari botda; qolganlari Mini App'da. 
    2026-11-28
    Mini App light mode + theme picker (Auto/Light/Dark)
    Owner request; Telegram light-theme users
+   2026-11-29
+   Uchinchi til: ingliz (Mini App va bot xabarlari to'liq)
+   Owner request

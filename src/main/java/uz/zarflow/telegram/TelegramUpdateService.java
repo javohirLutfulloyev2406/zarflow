@@ -981,12 +981,19 @@ class TelegramUpdateService {
         }
         return categories.listForUser(userId).stream()
                 .filter(c -> c.id().equals(categoryId)).findFirst()
-                .map(c -> isRussian(locale) ? c.nameRu() : c.nameUz())
+                .map(c -> categoryName(c, locale))
                 .orElse("");
     }
 
-    private boolean isRussian(Locale locale) {
-        return "ru".equals(locale.getLanguage());
+    private String categoryName(Categories.CategoryView c, Locale locale) {
+        String language = locale.getLanguage();
+        if ("ru".equals(language)) {
+            return c.nameRu();
+        }
+        if ("en".equals(language)) {
+            return c.nameEn();
+        }
+        return c.nameUz();
     }
 
     private InlineKeyboardMarkup buildCategoryKeyboard(
@@ -997,7 +1004,7 @@ class TelegramUpdateService {
         List<InlineKeyboardButton> current = new ArrayList<>();
         for (int i = from; i < to; i++) {
             Categories.CategoryView c = typed.get(i);
-            String label = isRussian(locale) ? c.nameRu() : c.nameUz();
+            String label = categoryName(c, locale);
             current.add(InlineKeyboardButton.builder().text(label).callbackData(pickPrefix + "." + i).build());
             if (current.size() == 2) {
                 rows.add(new InlineKeyboardRow(current));

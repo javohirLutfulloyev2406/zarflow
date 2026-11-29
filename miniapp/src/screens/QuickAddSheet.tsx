@@ -7,6 +7,7 @@ import { listCategories } from "../api/categories";
 import { ApiError } from "../api/problemDetail";
 import { createTransaction, deleteTransaction, transfer, updateTransaction } from "../api/transactions";
 import type { Category, Transaction, TransactionType } from "../api/types";
+import { categoryName } from "../categories/categoryName";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
@@ -233,7 +234,7 @@ export function QuickAddSheet({
                       categoryId === category.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                     }`}
                   >
-                    {language === "ru" ? category.nameRu : category.nameUz}
+                    {categoryName(category, language)}
                   </button>
                 ))}
                 {!showAllCategories && extraCategories.length > 0 && (

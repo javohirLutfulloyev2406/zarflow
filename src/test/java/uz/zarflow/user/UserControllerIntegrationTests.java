@@ -142,7 +142,7 @@ class UserControllerIntegrationTests {
     @Test
     void invalidLanguageReturns400() {
         assertValidationFails(createUser("Ali", "uz", "Asia/Tashkent", null),
-                "{\"language\":\"en\",\"timezone\":\"Asia/Tashkent\"}");
+                "{\"language\":\"fr\",\"timezone\":\"Asia/Tashkent\"}");
     }
 
     @Test
@@ -190,7 +190,7 @@ class UserControllerIntegrationTests {
                         .header("Authorization", "Bearer " + token(userId))
                         .header("Accept-Language", "ru")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body("{\"language\":\"en\",\"timezone\":\"Asia/Tashkent\"}"),
+                        .body("{\"language\":\"fr\",\"timezone\":\"Asia/Tashkent\"}"),
                 ProblemBody.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);

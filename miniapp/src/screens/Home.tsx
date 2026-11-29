@@ -8,15 +8,29 @@ import { listCategories } from "../api/categories";
 import { getDebtStrategy, listDebts } from "../api/debts";
 import { listUpcomingOccurrences } from "../api/recurring";
 import { getTodayAndMonth } from "../api/summary";
-import type { Debt, Insight, TodayBudgetResponse, UpcomingOccurrence } from "../api/types";
+import { getMe, updateSettings } from "../api/users";
+import type {
+  Debt,
+  Insight,
+  Language,
+  TodayBudgetResponse,
+  UpcomingOccurrence,
+  UpdateSettingsRequest,
+  UserProfile,
+} from "../api/types";
 import { todayKey } from "../analytics/month";
+import { categoryName } from "../categories/categoryName";
 import { SemicircleGauge } from "../budget/SemicircleGauge";
 import { EmptyStateCard } from "../components/EmptyStateCard";
+import { MoonIcon, SunIcon } from "../components/icons";
 import { SkeletonCard } from "../components/SkeletonCard";
 import { useAuth } from "../auth/AuthProvider";
+import { setAuthState } from "../auth/store";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { useResolvedTheme } from "../telegram/theme";
+import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 
 export function Home() {
   const dictionary = useDictionary();
@@ -24,6 +38,7 @@ export function Home() {
   const { user } = useAuth();
   const name = user?.displayName ?? user?.firstName ?? "";
 
+  const me = useQuery({ queryKey: ["me"], queryFn: getMe });
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const summary = useQuery({ queryKey: ["summary"], queryFn: getTodayAndMonth });
   const budgetToday = useQuery({ queryKey: ["budget", "today"], queryFn: getTodayBudget });
@@ -36,7 +51,7 @@ export function Home() {
   function categoryLabel(categoryId: string | null): string {
     const category = categories.find((c) => c.id === categoryId);
     if (!category) return "";
-    return language === "ru" ? category.nameRu : category.nameUz;
+    return categoryName(category, language);
   }
 
   return (
@@ -53,15 +68,18 @@ export function Home() {
             </span>
           ) : null}
         </div>
-        <Link
-          to="/profile"
-          aria-label="Profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-selected"
-        >
-          <span className="font-heading text-sm font-bold text-accent-fg">
-            {(name || "Z").charAt(0).toUpperCase()}
-          </span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <HeaderQuickControls profile={me.data} />
+          <Link
+            to="/profile"
+            aria-label="Profile"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-selected"
+          >
+            <span className="font-heading text-sm font-bold text-accent-fg">
+              {(name || "Z").charAt(0).toUpperCase()}
+            </span>
+          </Link>
+        </div>
       </header>
 
       {budgetToday.data ? <BudgetHeroCard data={budgetToday.data} /> : null}
@@ -136,6 +154,66 @@ export function Home() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+const LANGUAGE_CYCLE: Record<Language, Language> = { uz: "ru", ru: "en", en: "uz" };
+
+function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) {
+  const language = useLanguage();
+  const themePreference = useThemePreference();
+  const resolvedTheme = useResolvedTheme(themePreference);
+  const mutation = useMutation({ mutationFn: (body: UpdateSettingsRequest) => updateSettings(body) });
+
+  function saveSettings(overrides: Partial<UpdateSettingsRequest>, revert: () => void) {
+    if (!profile) return;
+    mutation.mutate(
+      {
+        language: profile.language,
+        timezone: profile.timezone,
+        expectedMonthlyIncome: profile.expectedMonthlyIncome,
+        themePreference: profile.themePreference,
+        ...overrides,
+      },
+      { onError: revert },
+    );
+  }
+
+  function toggleTheme() {
+    if (!profile) return;
+    const previous = themePreference;
+    const next = resolvedTheme === "dark" ? "LIGHT" : "DARK";
+    setThemePreference(next);
+    saveSettings({ themePreference: next }, () => setThemePreference(previous));
+  }
+
+  function cycleLanguage() {
+    if (!profile) return;
+    const previous = language;
+    const next = LANGUAGE_CYCLE[language];
+    setAuthState({ language: next });
+    saveSettings({ language: next }, () => setAuthState({ language: previous }));
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={cycleLanguage}
+        aria-label="Change language"
+        className="flex h-8 min-w-8 items-center justify-center rounded-full bg-raised px-2 text-xs font-semibold text-muted"
+      >
+        {language.toUpperCase()}
+      </button>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-muted"
+      >
+        {resolvedTheme === "dark" ? <SunIcon width={16} height={16} /> : <MoonIcon width={16} height={16} />}
+      </button>
     </div>
   );
 }

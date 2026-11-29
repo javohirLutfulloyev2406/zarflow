@@ -35,7 +35,7 @@ interface CategoryRepository extends Repository<Category, UUID> {
 
     /** System categories plus this user's own, most-used by this user first; unused ones keep the curated sort_order. */
     @Query(value = """
-            SELECT c.id AS id, c.code AS code, c.name_uz AS nameUz, c.name_ru AS nameRu,
+            SELECT c.id AS id, c.code AS code, c.name_uz AS nameUz, c.name_ru AS nameRu, c.name_en AS nameEn,
                    c.type AS type, c.necessity AS necessity, c.icon AS icon, c.color AS color,
                    c.fixed_default AS fixedDefault, COUNT(t.id) AS usageCount
             FROM categories c
@@ -54,6 +54,8 @@ interface CategoryRepository extends Repository<Category, UUID> {
         String getNameUz();
 
         String getNameRu();
+
+        String getNameEn();
 
         String getType();
 

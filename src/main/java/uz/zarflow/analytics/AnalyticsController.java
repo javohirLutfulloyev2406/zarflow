@@ -88,7 +88,7 @@ class AnalyticsController {
             previousByCategory.put(interestCategoryId, previousInterest);
         }
 
-        boolean russian = isRussian();
+        String language = LocaleContextHolder.getLocale().getLanguage();
         LocalDate today = LocalDate.now(clock.withZone(zone));
         int days = AnalyticsMath.elapsedOrFullDays(month, today);
 
@@ -104,7 +104,7 @@ class AnalyticsController {
                     BigDecimal previousAmount = previousByCategory.get(ca.categoryId());
                     return new CategoryBreakdownResponse(
                             ca.categoryId(),
-                            view == null ? "" : (russian ? view.nameRu() : view.nameUz()),
+                            view == null ? "" : categoryName(view, language),
                             view == null ? null : view.color(),
                             view == null ? null : view.icon(),
                             ca.amount(),
@@ -144,8 +144,14 @@ class AnalyticsController {
         return new DayResponse(items, detail.income(), detail.expense());
     }
 
-    private boolean isRussian() {
-        return "ru".equals(LocaleContextHolder.getLocale().getLanguage());
+    private String categoryName(Categories.CategoryView view, String language) {
+        if ("ru".equals(language)) {
+            return view.nameRu();
+        }
+        if ("en".equals(language)) {
+            return view.nameEn();
+        }
+        return view.nameUz();
     }
 
     record CategoryBreakdownResponse(

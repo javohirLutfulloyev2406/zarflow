@@ -107,7 +107,7 @@ function ProfileForm({
       <div>
         <p className="mb-1 text-xs text-muted">{dictionary.profile.language}</p>
         <div className="flex gap-2">
-          {(["uz", "ru"] as const).map((lang) => (
+          {(["uz", "ru", "en"] as const).map((lang) => (
             <button
               key={lang}
               type="button"

@@ -28,7 +28,7 @@ class CategoryController {
 
     private CategoryResponse toResponse(Categories.CategoryView view) {
         return new CategoryResponse(
-                view.id(), view.code(), view.nameUz(), view.nameRu(), view.type(),
+                view.id(), view.code(), view.nameUz(), view.nameRu(), view.nameEn(), view.type(),
                 view.necessity(), view.icon(), view.color(), view.fixedDefault());
     }
 
@@ -37,6 +37,7 @@ class CategoryController {
             String code,
             String nameUz,
             String nameRu,
+            String nameEn,
             CategoryType type,
             Necessity necessity,
             String icon,

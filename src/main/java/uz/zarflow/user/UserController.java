@@ -89,7 +89,7 @@ class UserController {
     }
 
     record UpdateSettingsRequest(
-            @NotBlank @Pattern(regexp = "uz|ru") String language,
+            @NotBlank @Pattern(regexp = "uz|ru|en") String language,
             @NotBlank @ValidTimezone String timezone,
             @DecimalMin("0.00") @Digits(integer = 12, fraction = 2)
             @Schema(type = "string", example = "8500000.00") BigDecimal expectedMonthlyIncome,

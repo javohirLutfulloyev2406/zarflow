@@ -68,10 +68,10 @@ class BotLimitAlertListener {
 
     private String categoryLabel(UUID userId, UUID categoryId, Locale locale) {
         List<Categories.CategoryView> views = categories.listForUser(userId);
-        boolean russian = "ru".equals(locale.getLanguage());
+        String language = locale.getLanguage();
         return views.stream()
                 .filter(c -> c.id().equals(categoryId)).findFirst()
-                .map(c -> russian ? c.nameRu() : c.nameUz())
+                .map(c -> "ru".equals(language) ? c.nameRu() : "en".equals(language) ? c.nameEn() : c.nameUz())
                 .orElse("");
     }
 

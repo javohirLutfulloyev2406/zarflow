@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { miniApp, useSignal } from "@telegram-apps/sdk-react";
 
-import { resolveTheme, type ThemePreference } from "./themePreference";
+import { resolveTheme, type ResolvedTheme, type ThemePreference } from "./themePreference";
 
 const DARK_SURFACE = "#0d192b";
 const LIGHT_SURFACE = "#f4f1e8";
@@ -22,4 +22,10 @@ export function useAppTheme(pref: ThemePreference): void {
     miniApp.setHeaderColor.ifAvailable(color);
     miniApp.setBackgroundColor.ifAvailable(color);
   }, [pref, telegramIsDark]);
+}
+
+/** The currently-resolved light/dark appearance, reactive to both `pref` and Telegram's own signal. */
+export function useResolvedTheme(pref: ThemePreference): ResolvedTheme {
+  const telegramIsDark = useSignal(miniApp.isDark);
+  return resolveTheme(pref, telegramIsDark);
 }

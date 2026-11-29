@@ -33,6 +33,8 @@ class Category {
 
     private String nameRu;
 
+    private String nameEn;
+
     @Enumerated(EnumType.STRING)
     private CategoryType type;
 
@@ -66,12 +68,13 @@ class Category {
     protected Category() {
     }
 
-    Category(UUID userId, String code, String nameUz, String nameRu, CategoryType type, Necessity necessity,
+    Category(UUID userId, String code, String nameUz, String nameRu, String nameEn, CategoryType type, Necessity necessity,
               String icon, String color, String[] keywords, int sortOrder) {
         this.userId = userId;
         this.code = code;
         this.nameUz = nameUz;
         this.nameRu = nameRu;
+        this.nameEn = nameEn;
         this.type = type;
         this.necessity = necessity;
         this.icon = icon;
@@ -98,6 +101,10 @@ class Category {
 
     String getNameRu() {
         return nameRu;
+    }
+
+    String getNameEn() {
+        return nameEn;
     }
 
     CategoryType getType() {

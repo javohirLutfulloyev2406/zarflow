@@ -38,7 +38,7 @@ class CategoriesService implements Categories {
     @Transactional(readOnly = true)
     public List<CategoryKeywords> keywordsForUser(UUID userId) {
         return categoryRepository.findVisibleForUser(userId).stream()
-                .map(c -> new CategoryKeywords(c.getId(), c.getNameUz(), c.getNameRu(), c.getType(), List.of(c.getKeywords())))
+                .map(c -> new CategoryKeywords(c.getId(), c.getNameUz(), c.getNameRu(), c.getNameEn(), c.getType(), List.of(c.getKeywords())))
                 .toList();
     }
 
@@ -54,6 +54,7 @@ class CategoriesService implements Categories {
                 row.getCode(),
                 row.getNameUz(),
                 row.getNameRu(),
+                row.getNameEn(),
                 CategoryType.valueOf(row.getType()),
                 row.getNecessity() == null ? null : Necessity.valueOf(row.getNecessity()),
                 row.getIcon(),

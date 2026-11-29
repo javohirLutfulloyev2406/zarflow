@@ -72,16 +72,22 @@ class BudgetController {
         return categories.listForUser(userId).stream().collect(Collectors.toMap(Categories.CategoryView::id, c -> c));
     }
 
-    private boolean isRussian() {
-        return "ru".equals(LocaleContextHolder.getLocale().getLanguage());
+    private String categoryName(Categories.CategoryView category) {
+        String language = LocaleContextHolder.getLocale().getLanguage();
+        if ("ru".equals(language)) {
+            return category.nameRu();
+        }
+        if ("en".equals(language)) {
+            return category.nameEn();
+        }
+        return category.nameUz();
     }
 
     private LimitResponse toLimitResponse(Budgets.LimitView view, Map<UUID, Categories.CategoryView> categoryById) {
         Categories.CategoryView category = categoryById.get(view.categoryId());
-        boolean russian = isRussian();
         return new LimitResponse(
                 view.categoryId(),
-                category == null ? "" : (russian ? category.nameRu() : category.nameUz()),
+                category == null ? "" : categoryName(category),
                 category == null ? null : category.color(),
                 category == null ? null : category.icon(),
                 view.amount(),

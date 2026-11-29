@@ -69,6 +69,8 @@ public class MoneyFormatter {
         return isRussian(locale) ? "сум" : "so'm";
     }
 
+    // Not Russian means "so'm"/"mln" for both uz and en -- the currency name and the short-form
+    // suffix aren't translated into English, per docs/brand.md.
     private boolean isRussian(Locale locale) {
         return locale != null && "ru".equals(locale.getLanguage());
     }
