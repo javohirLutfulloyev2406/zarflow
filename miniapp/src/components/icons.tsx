@@ -70,3 +70,31 @@ export function MoonIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function LightbulbIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.45 1 1.2 1 2.1h5c0-.9.4-1.65 1-2.1A6 6 0 0 0 12 3Z" />
+    </Icon>
+  );
+}
+
+export function BugIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <rect x="8" y="8" width="8" height="10" rx="4" />
+      <path d="M12 8V5M9.5 5.5 8 4M14.5 5.5 16 4M4 11h4M16 11h4M4 16h4M16 16h4M9 18l-2 2M15 18l2 2" />
+    </Icon>
+  );
+}
+
+export function QuestionIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.7.4-1.2 1-1.2 1.8v.3" />
+      <path d="M12 17v.01" />
+    </Icon>
+  );
+}

@@ -108,6 +108,13 @@ export interface Dictionary {
     themeOption: Record<ThemePreference, string>;
     helpVideoLabel: string;
     helpVideoClose: string;
+    feedbackLabel: string;
+    feedbackSuggestion: string;
+    feedbackSuggestionHint: string;
+    feedbackBug: string;
+    feedbackBugHint: string;
+    feedbackQuestion: string;
+    feedbackQuestionHint: string;
   };
   namePrompt: {
     title: string;
@@ -355,6 +362,13 @@ const uz: Dictionary = {
     themeOption: { AUTO: "Avtomatik", LIGHT: "Kunduzgi", DARK: "Tungi" },
     helpVideoLabel: "🎬 Qo'llanma videosi",
     helpVideoClose: "Yopish",
+    feedbackLabel: "💬 Taklif va feedback",
+    feedbackSuggestion: "Taklif",
+    feedbackSuggestionHint: "Ilovani yanada yaxshilash uchun g'oyangiz bormi?",
+    feedbackBug: "Xato haqida",
+    feedbackBugHint: "Nimadir kutilganidek ishlamayaptimi?",
+    feedbackQuestion: "Savol",
+    feedbackQuestionHint: "Biror narsa tushunarsiz bo'ldimi?",
   },
   namePrompt: {
     title: "Sizni ilovada qanday ism bilan chaqiramiz?",
@@ -621,6 +635,13 @@ const ru: Dictionary = {
     themeOption: { AUTO: "Авто", LIGHT: "Светлая", DARK: "Тёмная" },
     helpVideoLabel: "🎬 Видеоинструкция",
     helpVideoClose: "Закрыть",
+    feedbackLabel: "💬 Предложения и отзывы",
+    feedbackSuggestion: "Предложение",
+    feedbackSuggestionHint: "Есть идея, как улучшить приложение?",
+    feedbackBug: "Проблема",
+    feedbackBugHint: "Что-то работает не так, как ожидалось?",
+    feedbackQuestion: "Вопрос",
+    feedbackQuestionHint: "Что-то осталось непонятным?",
   },
   namePrompt: {
     title: "Как вас называть в приложении?",
@@ -887,6 +908,13 @@ const en: Dictionary = {
     themeOption: { AUTO: "Auto", LIGHT: "Light", DARK: "Dark" },
     helpVideoLabel: "🎬 Tutorial video",
     helpVideoClose: "Close",
+    feedbackLabel: "💬 Feedback",
+    feedbackSuggestion: "Suggestion",
+    feedbackSuggestionHint: "Have an idea to make the app better?",
+    feedbackBug: "Bug report",
+    feedbackBugHint: "Something not working as expected?",
+    feedbackQuestion: "Question",
+    feedbackQuestionHint: "Something unclear?",
   },
   namePrompt: {
     title: "What should we call you in the app?",

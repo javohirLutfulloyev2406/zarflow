@@ -778,3 +778,6 @@ Qoidalar: kuniga ko'pi bilan 1 ta insight xabari botda; qolganlari Mini App'da. 
    2026-11-29
    Foydalanish bo'yicha qo'llanma video: Profile > Yordam va bot /help tugmasi
    Foydalanuvchilar ko'p funksiyada chalkashib qolmasligi uchun
+   2026-11-29
+   Feedback entry points (Mini App Profile + bot /feedback) opening owner's Telegram chat with prefilled template
+   Owner request

@@ -21,6 +21,7 @@ import { getMe, updateDisplayName, updateSettings } from "../api/users";
 import { useDictionary } from "../i18n/dictionary";
 import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 import { useBackButton } from "../telegram/useBackButton";
+import { FeedbackSheet } from "./FeedbackSheet";
 import { HelpVideoSheet } from "./HelpVideoSheet";
 import { useTimezoneSearch } from "./useTimezoneSearch";
 
@@ -58,6 +59,7 @@ function ProfileForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (body: UpdateSettingsRequest) => updateSettings(body),
@@ -112,6 +114,15 @@ function ProfileForm({
         <p className="text-xs text-muted">{dictionary.profile.firstName}</p>
         <p className="text-sm">{profile.firstName}</p>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setShowFeedback(true)}
+        className="rounded-2xl bg-raised px-4 py-3 text-left text-sm font-medium text-fg"
+      >
+        {dictionary.profile.feedbackLabel}
+      </button>
+      {showFeedback ? <FeedbackSheet onClose={() => setShowFeedback(false)} /> : null}
 
       <ThemeField profile={profile} />
 
