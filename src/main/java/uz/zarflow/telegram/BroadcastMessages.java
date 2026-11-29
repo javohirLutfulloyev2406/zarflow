@@ -9,36 +9,36 @@ final class BroadcastMessages {
     private BroadcastMessages() {
     }
 
-    static String teaser(String language) {
+    static String teaser(String language, String announceTime) {
         return switch (normalize(language)) {
             case "ru" -> """
-                    ☕ 07:07. Кофе ещё не выпили? А в ZarFlow уже что-то варится…
+                    🍲 Воскресенье, обеденное время… а ZarFlow не отдыхает!
 
-                    В 09:09 покажем вам 4 новинки.
+                    В %s покажем вам 4 новинки.
                     Подсказка: 🌍 🌓 🎬 💬
 
-                    Кошельку пока не говорите — пусть тоже удивится 😄""";
+                    Пусть плов не остынет, а кошельку пока не говорите — пусть тоже удивится 😄""".formatted(announceTime);
             case "en" -> """
-                    ☕ 07:07. Haven't had your coffee yet? Something is already brewing in ZarFlow…
+                    🍲 Sunday, lunchtime… and ZarFlow isn't taking a day off!
 
-                    At 09:09 we'll show you 4 new things.
+                    At %s we'll show you 4 new things.
                     Hint: 🌍 🌓 🎬 💬
 
-                    Don't tell your wallet yet — let it be surprised too 😄""";
+                    Don't let your lunch get cold, and don't tell your wallet yet — let it be surprised too 😄""".formatted(announceTime);
             default -> """
-                    ☕ 07:07. Hali kofe ichmadingizmi? ZarFlow'da esa allaqachon nimadir qaynayapti…
+                    🍲 Yakshanba, tushlik payti… ZarFlow esa dam olmayapti!
 
-                    09:09 da sizga 4 ta yangilikni ko'rsatamiz.
+                    %s da sizga 4 ta yangilikni ko'rsatamiz.
                     Ishora: 🌍 🌓 🎬 💬
 
-                    Hamyoningizga aytmang, ajablanib qolishi mumkin 😄""";
+                    Oshingiz sovib qolmasin, hamyoningizga esa hozircha aytmang — ajablanib qolishi mumkin 😄""".formatted(announceTime);
         };
     }
 
-    static String announce(String language) {
+    static String announce(String language, String announceTime) {
         return switch (normalize(language)) {
             case "ru" -> """
-                    🌅 09:09 — рассвет настал, ZarFlow обновился!
+                    🎉 %s — ZarFlow обновился! (И в выходной работаем 😄)
 
                     Мы никогда не устанем радовать вас новостями (а ваш кошелёк пусть не устаёт от вас 😄). Что нового:
 
@@ -47,9 +47,9 @@ final class BroadcastMessages {
                     🎬 Руководство на 2 минуты (это самое видео!)
                     💬 Предложения и отзывы: пишите создателю напрямую
 
-                    Встречайте рассвет вместе с нами 💚""";
+                    Отдыхайте, а остальное оставьте ZarFlow 💚""".formatted(announceTime);
             case "en" -> """
-                    🌅 09:09 — dawn has come, ZarFlow is updated!
+                    🎉 %s — ZarFlow is updated! (Working on a day off, too 😄)
 
                     We never get tired of bringing you news (and may your wallet never get tired of you 😄). What's new:
 
@@ -58,9 +58,9 @@ final class BroadcastMessages {
                     🎬 A 2-minute guide (this very video!)
                     💬 Suggestions & feedback: message the creator directly
 
-                    Welcome the dawn with us 💚""";
+                    Enjoy your day off and leave the rest to ZarFlow 💚""".formatted(announceTime);
             default -> """
-                    🌅 09:09 — tong otdi, ZarFlow yangilandi!
+                    🎉 %s — ZarFlow yangilandi! (Dam olish kunida ham ishlayapmiz 😄)
 
                     Biz sizga yangiliklar taqdim qilishdan hech charchamaymiz (hamyoningiz esa sizdan charchamasin 😄). Mana yangiliklar:
 
@@ -69,7 +69,7 @@ final class BroadcastMessages {
                     🎬 2 daqiqalik qo'llanma (aynan shu video!)
                     💬 Taklif va feedback: yaratuvchiga to'g'ridan-to'g'ri yozing
 
-                    Tongni biz bilan qarshi oling 💚""";
+                    Yaxshi dam oling, qolganini ZarFlow'ga qo'yib bering 💚""".formatted(announceTime);
         };
     }
 
