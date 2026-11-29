@@ -11,6 +11,12 @@ interface TelegramGateway {
 
     void editMessageText(long chatId, int messageId, String text, InlineKeyboardMarkup replyMarkup);
 
+    /** Unlike {@link #sendMessage}, reports BLOCKED/RATE_LIMITED/FAILED instead of throwing --
+     * the broadcast sender needs to react differently to each (docs/PRD.md §9). */
+    BroadcastSendResult sendBroadcastMessage(long chatId, String text, InlineKeyboardMarkup replyMarkup);
+
+    BroadcastSendResult sendBroadcastVideo(long chatId, String fileId, String caption, InlineKeyboardMarkup replyMarkup);
+
     void answerCallbackQuery(String callbackQueryId);
 
     void setWebhook(String url, String secretToken, List<String> allowedUpdates, boolean dropPendingUpdates);

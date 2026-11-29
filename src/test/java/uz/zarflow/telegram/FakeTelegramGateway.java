@@ -24,6 +24,18 @@ class FakeTelegramGateway implements TelegramGateway {
     }
 
     @Override
+    public BroadcastSendResult sendBroadcastMessage(long chatId, String text, InlineKeyboardMarkup replyMarkup) {
+        sentMessages.add(new SentMessage(chatId, text, replyMarkup));
+        return BroadcastSendResult.sent();
+    }
+
+    @Override
+    public BroadcastSendResult sendBroadcastVideo(long chatId, String fileId, String caption, InlineKeyboardMarkup replyMarkup) {
+        sentMessages.add(new SentMessage(chatId, caption, replyMarkup));
+        return BroadcastSendResult.sent();
+    }
+
+    @Override
     public void editMessageText(long chatId, int messageId, String text, InlineKeyboardMarkup replyMarkup) {
         editMessageCalls.add(new EditMessageCall(chatId, messageId, text, replyMarkup));
     }

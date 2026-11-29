@@ -14,13 +14,16 @@ import org.telegram.telegrambots.meta.api.methods.description.SetMyShortDescript
 import org.telegram.telegrambots.meta.api.methods.menubutton.SetChatMenuButton;
 import org.telegram.telegrambots.meta.api.methods.name.SetMyName;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.send.SendVideo;
 import org.telegram.telegrambots.meta.api.methods.updates.SetWebhook;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
+import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
 import org.telegram.telegrambots.meta.api.objects.menubutton.MenuButtonWebApp;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.webapp.WebAppInfo;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiRequestException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 @Component
@@ -42,6 +45,27 @@ class TelegramGatewayImpl implements TelegramGateway {
                 .replyMarkup(replyMarkup)
                 .build();
         execute(message, "sendMessage");
+    }
+
+    @Override
+    public BroadcastSendResult sendBroadcastMessage(long chatId, String text, InlineKeyboardMarkup replyMarkup) {
+        SendMessage message = SendMessage.builder()
+                .chatId(String.valueOf(chatId))
+                .text(text)
+                .replyMarkup(replyMarkup)
+                .build();
+        return callBroadcast("sendMessage", () -> telegramClient.execute(message));
+    }
+
+    @Override
+    public BroadcastSendResult sendBroadcastVideo(long chatId, String fileId, String caption, InlineKeyboardMarkup replyMarkup) {
+        SendVideo video = SendVideo.builder()
+                .chatId(String.valueOf(chatId))
+                .video(new InputFile(fileId))
+                .caption(caption)
+                .replyMarkup(replyMarkup)
+                .build();
+        return callBroadcast("sendVideo", () -> telegramClient.execute(video));
     }
 
     @Override
@@ -137,6 +161,27 @@ class TelegramGatewayImpl implements TelegramGateway {
         } catch (TelegramApiException ex) {
             log.error("Telegram API call failed: method={} exceptionType={}", methodName, ex.getClass().getSimpleName());
             throw new TelegramGatewayException(methodName);
+        }
+    }
+
+    private BroadcastSendResult callBroadcast(String methodName, TelegramCall call) {
+        try {
+            call.run();
+            return BroadcastSendResult.sent();
+        } catch (TelegramApiRequestException ex) {
+            Integer errorCode = ex.getErrorCode();
+            if (Integer.valueOf(403).equals(errorCode)) {
+                return BroadcastSendResult.blocked();
+            }
+            if (Integer.valueOf(429).equals(errorCode)) {
+                Integer retryAfter = ex.getParameters() != null ? ex.getParameters().getRetryAfter() : null;
+                return BroadcastSendResult.rateLimited(retryAfter != null ? retryAfter : 5);
+            }
+            log.error("Broadcast send failed: method={} errorCode={}", methodName, errorCode);
+            return BroadcastSendResult.failed();
+        } catch (TelegramApiException ex) {
+            log.error("Broadcast send failed: method={} exceptionType={}", methodName, ex.getClass().getSimpleName());
+            return BroadcastSendResult.failed();
         }
     }
 
