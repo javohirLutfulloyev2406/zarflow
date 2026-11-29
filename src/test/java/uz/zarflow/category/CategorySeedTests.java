@@ -72,7 +72,7 @@ class CategorySeedTests {
                 UUID.class,
                 ThreadLocalRandom.current().nextLong());
 
-        categoryRepository.save(new Category(userId, null, "Mening kategoriyam", "Моя категория",
+        categoryRepository.save(new Category(userId, null, "Mening kategoriyam", "Моя категория", "My category",
                 CategoryType.EXPENSE, Necessity.DISCRETIONARY, "tag", "#9AA7B8", new String[0], 99));
 
         List<Category> visible = categoryRepository.findVisibleForUser(userId);

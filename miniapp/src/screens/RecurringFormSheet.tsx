@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { archiveRecurringRule, createRecurringRule, updateRecurringRule } from "../api/recurring";
 import { ApiError } from "../api/problemDetail";
 import type { Account, Category, RecurringKind, RecurringRule, RecurringSchedule } from "../api/types";
+import { categoryName } from "../categories/categoryName";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { todayKey } from "../analytics/month";
@@ -164,7 +165,7 @@ export function RecurringFormSheet({
                     categoryId === category.id ? "bg-selected text-on-selected" : "bg-surface text-muted"
                   }`}
                 >
-                  {language === "ru" ? category.nameRu : category.nameUz}
+                  {categoryName(category, language)}
                 </button>
               ))}
             </div>

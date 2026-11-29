@@ -131,10 +131,11 @@ class MonthlyReportService {
     }
 
     private List<BotNotifications.CategoryShare> topCategories(UUID userId, String language, List<Transactions.MonthEntry> entries) {
-        boolean russian = "ru".equals(language);
         Map<UUID, String> namesById = categories.listForUser(userId).stream()
                 .collect(java.util.stream.Collectors.toMap(
-                        Categories.CategoryView::id, c -> russian ? c.nameRu() : c.nameUz(), (a, b) -> a));
+                        Categories.CategoryView::id,
+                        c -> "ru".equals(language) ? c.nameRu() : "en".equals(language) ? c.nameEn() : c.nameUz(),
+                        (a, b) -> a));
         Map<UUID, BigDecimal> byCategory = entries.stream()
                 .filter(e -> e.type() == TransactionType.EXPENSE && e.categoryId() != null)
                 .collect(java.util.stream.Collectors.groupingBy(

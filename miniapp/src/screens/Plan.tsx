@@ -5,6 +5,7 @@ import { getBudget, getTodayBudget, updateBudget } from "../api/budgets";
 import { listCategories } from "../api/categories";
 import type { BudgetResponse, Category } from "../api/types";
 import { currentMonthKey, monthLabel } from "../analytics/month";
+import { categoryName } from "../categories/categoryName";
 import { EmptyStateCard } from "../components/EmptyStateCard";
 import { SkeletonCard } from "../components/SkeletonCard";
 import { useDictionary } from "../i18n/dictionary";
@@ -17,7 +18,7 @@ export function Plan() {
   const dictionary = useDictionary();
   const language = useLanguage();
   const month = currentMonthKey();
-  const locale = language === "ru" ? "ru-RU" : "uz-UZ";
+  const locale = language === "ru" ? "ru-RU" : language === "en" ? "en-US" : "uz-UZ";
 
   const { data, isPending, isError } = useQuery({ queryKey: ["budget", month], queryFn: () => getBudget(month) });
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
@@ -131,7 +132,7 @@ function BudgetForm({ month, initial, categories }: { month: string; initial: Bu
                 <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                   <span className="flex items-center gap-2">
                     <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
-                    {language === "ru" ? category.nameRu : category.nameUz}
+                    {categoryName(category, language)}
                   </span>
                   <input
                     value={amountValue}

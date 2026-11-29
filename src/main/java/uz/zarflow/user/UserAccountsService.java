@@ -51,7 +51,16 @@ class UserAccountsService implements UserAccounts {
     }
 
     private String defaultLanguageFor(String languageCode) {
-        return languageCode != null && languageCode.startsWith("ru") ? "ru" : "uz";
+        if (languageCode == null) {
+            return "uz";
+        }
+        if (languageCode.startsWith("ru")) {
+            return "ru";
+        }
+        if (languageCode.startsWith("en")) {
+            return "en";
+        }
+        return "uz";
     }
 
 }

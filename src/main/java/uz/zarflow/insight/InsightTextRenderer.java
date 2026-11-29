@@ -69,11 +69,11 @@ class InsightTextRenderer {
     }
 
     private String categoryName(UUID userId, String categoryId, Locale locale) {
-        boolean russian = "ru".equals(locale.getLanguage());
+        String language = locale.getLanguage();
         return categories.listForUser(userId).stream()
                 .filter(c -> c.id().toString().equals(categoryId))
                 .findFirst()
-                .map(c -> russian ? c.nameRu() : c.nameUz())
+                .map(c -> "ru".equals(language) ? c.nameRu() : "en".equals(language) ? c.nameEn() : c.nameUz())
                 .orElse("");
     }
 

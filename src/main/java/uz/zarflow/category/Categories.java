@@ -24,7 +24,7 @@ public interface Categories {
      * specific system category directly rather than through {@link #listForUser}. */
     Optional<UUID> systemCategoryIdByCode(String code);
 
-    record CategoryKeywords(UUID id, String nameUz, String nameRu, CategoryType type, List<String> keywords) {
+    record CategoryKeywords(UUID id, String nameUz, String nameRu, String nameEn, CategoryType type, List<String> keywords) {
     }
 
     record CategoryView(
@@ -32,6 +32,7 @@ public interface Categories {
             String code,
             String nameUz,
             String nameRu,
+            String nameEn,
             CategoryType type,
             Necessity necessity,
             String icon,

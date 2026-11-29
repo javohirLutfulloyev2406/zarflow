@@ -9,6 +9,7 @@ import { listCategories } from "../api/categories";
 import { listTransactions } from "../api/transactions";
 import type { Transaction } from "../api/types";
 import { CalendarHeatmap } from "../analytics/CalendarHeatmap";
+import { categoryName } from "../categories/categoryName";
 import { currentMonthKey, monthLabel, parseMonthKey, shiftMonth } from "../analytics/month";
 import { EmptyStateCard } from "../components/EmptyStateCard";
 import { SkeletonCard } from "../components/SkeletonCard";
@@ -44,7 +45,7 @@ export function History() {
   const categoryFilterId = searchParams.get("categoryId");
   const [month, setMonth] = useState(searchParams.get("month") ?? currentMonthKey());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const locale = language === "ru" ? "ru-RU" : "uz-UZ";
+  const locale = language === "ru" ? "ru-RU" : language === "en" ? "en-US" : "uz-UZ";
 
   const monthRange = useMemo(() => {
     const { year, month: m } = parseMonthKey(month);
@@ -76,7 +77,7 @@ export function History() {
   function categoryLabel(categoryId: string | null): string {
     const category = categories.find((c) => c.id === categoryId);
     if (!category) return "";
-    return language === "ru" ? category.nameRu : category.nameUz;
+    return categoryName(category, language);
   }
 
   function accountLabel(accountId: string): string {

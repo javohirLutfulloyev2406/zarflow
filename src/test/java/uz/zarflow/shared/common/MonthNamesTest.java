@@ -24,6 +24,13 @@ class MonthNamesTest {
     }
 
     @Test
+    void englishUsesMonthSpaceDay() {
+        String label = MonthNames.dayAndMonth(LocalDate.of(2026, 11, 7), Locale.of("en"));
+
+        assertThat(label).isEqualTo("November 7");
+    }
+
+    @Test
     void handlesJanuaryBoundary() {
         String label = MonthNames.dayAndMonth(LocalDate.of(2027, 1, 1), Locale.of("uz"));
 

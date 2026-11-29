@@ -1,4 +1,4 @@
-export type Language = "uz" | "ru";
+export type Language = "uz" | "ru" | "en";
 
 export type ThemePreference = "AUTO" | "LIGHT" | "DARK";
 
@@ -101,6 +101,7 @@ export interface Category {
   code: string | null;
   nameUz: string;
   nameRu: string;
+  nameEn: string;
   type: "INCOME" | "EXPENSE";
   necessity: Necessity | null;
   icon: string;

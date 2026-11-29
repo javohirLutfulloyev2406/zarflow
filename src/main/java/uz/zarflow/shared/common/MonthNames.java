@@ -5,8 +5,8 @@ import java.time.YearMonth;
 import java.util.Locale;
 
 /**
- * uz/ru day-and-month labels for bot messages (e.g. "7-noyabr" / "7 ноября"), per
- * docs/brand.md. Not backed by {@code java.time} locale data because the JDK has no
+ * uz/ru/en day-and-month labels for bot messages (e.g. "7-noyabr" / "7 ноября" / "November 7"),
+ * per docs/brand.md. Not backed by {@code java.time} locale data because the JDK has no
  * "uz" locale with month names baked in.
  */
 public final class MonthNames {
@@ -28,20 +28,30 @@ public final class MonthNames {
             "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"
     };
 
+    private static final String[] EN = {
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+    };
+
     private MonthNames() {
     }
 
     public static String dayAndMonth(LocalDate date, Locale locale) {
         int index = date.getMonthValue() - 1;
-        if (isRussian(locale)) {
+        String language = languageOf(locale);
+        if ("ru".equals(language)) {
             return date.getDayOfMonth() + " " + RU_GENITIVE[index];
+        }
+        if ("en".equals(language)) {
+            return EN[index] + " " + date.getDayOfMonth();
         }
         return date.getDayOfMonth() + "-" + UZ[index];
     }
 
     public static String monthAndYear(YearMonth month, Locale locale) {
         int index = month.getMonthValue() - 1;
-        String name = isRussian(locale) ? RU_NOMINATIVE[index] : UZ[index];
+        String language = languageOf(locale);
+        String name = "ru".equals(language) ? RU_NOMINATIVE[index] : "en".equals(language) ? EN[index] : UZ[index];
         return capitalize(name) + " " + month.getYear();
     }
 
@@ -49,8 +59,8 @@ public final class MonthNames {
         return value.isEmpty() ? value : Character.toUpperCase(value.charAt(0)) + value.substring(1);
     }
 
-    private static boolean isRussian(Locale locale) {
-        return locale != null && "ru".equals(locale.getLanguage());
+    private static String languageOf(Locale locale) {
+        return locale == null ? null : locale.getLanguage();
     }
 
 }

@@ -20,7 +20,7 @@ export function Analytics() {
   const language = useLanguage();
   const navigate = useNavigate();
   const [month, setMonth] = useState(currentMonthKey());
-  const locale = language === "ru" ? "ru-RU" : "uz-UZ";
+  const locale = language === "ru" ? "ru-RU" : language === "en" ? "en-US" : "uz-UZ";
 
   const { data, isPending, isError } = useQuery({
     queryKey: ["analytics", "month", month],

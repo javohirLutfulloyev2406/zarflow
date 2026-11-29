@@ -20,6 +20,7 @@ function groupThousands(digits: string): string {
 function unitFor(language: Language): string {
   return language === "ru" ? "сум" : "so'm";
 }
+// "so'm" covers both "uz" and "en" -- the currency name isn't translated, per docs/brand.md.
 
 /**
  * Formats a backend money string (e.g. "8500000.00", always scale-2 per
