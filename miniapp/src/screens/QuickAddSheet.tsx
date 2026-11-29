@@ -11,7 +11,7 @@ import { categoryName } from "../categories/categoryName";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
-import { hapticLightImpact } from "../telegram/haptics";
+import { hapticError, hapticLightImpact } from "../telegram/haptics";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "back"];
 
@@ -37,6 +37,7 @@ export function QuickAddSheet({
   const [note, setNote] = useState(editing?.description ?? "");
   const [isFixed, setIsFixed] = useState(editing?.isFixed ?? false);
   const [error, setError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
 
   const initialDate = editing ? dateKeyOf(editing.transactionDate) : todayKey();
   const [date, setDate] = useState(initialDate);
@@ -65,11 +66,36 @@ export function QuickAddSheet({
       setAmountDigits((prev) => prev.slice(0, -1));
       return;
     }
+    const candidate = (amountDigits + key).replace(/^0+(?=\d)/, "");
+    if (candidate.length > 12) {
+      hapticError();
+      setShakeKey((k) => k + 1);
+      return;
+    }
     setAmountDigits((prev) => {
       const next = (prev + key).replace(/^0+(?=\d)/, "");
       return next.length > 12 ? prev : next;
     });
   }
+
+  const amountMissing = amountDigits === "" || amountDigits === "0";
+  const accountMissing = effectiveAccountId === null;
+  const toAccountMissing = tab === "TRANSFER" && effectiveToAccountId === null;
+  const sameAccount =
+    tab === "TRANSFER" && effectiveAccountId !== null && effectiveAccountId === effectiveToAccountId;
+  const categoryMissing = tab !== "TRANSFER" && categoryId === null;
+
+  const validationHint = amountMissing
+    ? dictionary.validation.amountRequired
+    : accountMissing
+      ? dictionary.validation.accountRequired
+      : toAccountMissing
+        ? dictionary.validation.toAccountRequired
+        : sameAccount
+          ? dictionary.validation.sameAccount
+          : categoryMissing
+            ? dictionary.validation.categoryRequired
+            : null;
 
   const canSave =
     amountDigits !== "" &&
@@ -164,7 +190,7 @@ export function QuickAddSheet({
           </div>
         )}
 
-        <p className="text-center font-heading text-2xl font-semibold">
+        <p key={shakeKey} className={`text-center font-heading text-2xl font-semibold ${shakeKey > 0 ? "zf-shake" : ""}`}>
           {formatMoney(amountDigits === "" ? "0" : amountDigits, language)}
         </p>
 
@@ -323,6 +349,11 @@ export function QuickAddSheet({
             {dictionary.quickAdd.save}
           </button>
         </div>
+        {validationHint ? (
+          <p role="status" aria-live="polite" className="text-sm text-muted">
+            {validationHint}
+          </p>
+        ) : null}
       </div>
     </div>
   );
