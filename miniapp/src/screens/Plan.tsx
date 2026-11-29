@@ -12,6 +12,7 @@ import { SkeletonCard } from "../components/SkeletonCard";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { createRiseStagger } from "../styles/rise";
 import { DebtsSection } from "./DebtsSection";
 import { RecurringSection } from "./RecurringSection";
 
@@ -26,6 +27,7 @@ export function Plan() {
   const { data: today } = useQuery({ queryKey: ["budget", "today"], queryFn: getTodayBudget });
 
   const expenseCategories = categories.filter((c) => c.type === "EXPENSE");
+  const nextRise = createRiseStagger();
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -34,18 +36,26 @@ export function Plan() {
       </h1>
 
       {today?.forecastPositive ? (
-        <div className="rounded-2xl bg-raised p-3 text-xs text-warn">
+        <div className="zf-rise rounded-2xl bg-raised p-3 text-xs text-warn" style={nextRise()}>
           {dictionary.budget.forecastOverage(formatMoney(today.forecastOverage ?? "0.00", language))}
         </div>
       ) : null}
 
       {isPending ? <SkeletonCard label="" /> : null}
-      {isError ? <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard> : null}
-      {data ? <BudgetForm month={month} initial={data} categories={expenseCategories} /> : null}
+      {isError ? <EmptyStateCard art="goal">{dictionary.error.generic}</EmptyStateCard> : null}
+      {data ? (
+        <div className="zf-rise" style={nextRise()}>
+          <BudgetForm month={month} initial={data} categories={expenseCategories} />
+        </div>
+      ) : null}
 
-      <DebtsSection />
+      <div className="zf-rise" style={nextRise()}>
+        <DebtsSection />
+      </div>
 
-      <RecurringSection />
+      <div className="zf-rise" style={nextRise()}>
+        <RecurringSection />
+      </div>
     </div>
   );
 }

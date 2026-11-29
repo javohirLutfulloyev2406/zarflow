@@ -48,7 +48,7 @@ export function RecurringSection() {
                 key={rule.id}
                 type="button"
                 onClick={() => setSheet(rule)}
-                className="flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-left"
+                className="zf-press flex items-center justify-between rounded-xl bg-surface px-3 py-2 text-left"
               >
                 <div>
                   <p className="text-sm font-medium text-fg">{rule.name}</p>

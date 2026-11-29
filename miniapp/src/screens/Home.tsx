@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -13,6 +14,7 @@ import type { Debt, Insight, Language, TodayBudgetResponse, UpcomingOccurrence, 
 import { todayKey } from "../analytics/month";
 import { categoryName } from "../categories/categoryName";
 import { SemicircleGauge } from "../budget/SemicircleGauge";
+import { AnimatedNumber } from "../components/AnimatedNumber";
 import { EmptyStateCard } from "../components/EmptyStateCard";
 import { MoonIcon, SunIcon } from "../components/icons";
 import { SkeletonCard } from "../components/SkeletonCard";
@@ -21,7 +23,9 @@ import { setAuthState } from "../auth/store";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { createRiseStagger } from "../styles/rise";
 import { useUpdateSettings } from "../settings/useUpdateSettings";
+import { hapticLightImpact } from "../telegram/haptics";
 import { useResolvedTheme } from "../telegram/theme";
 import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 
@@ -48,18 +52,15 @@ export function Home() {
     return categoryName(category, language);
   }
 
+  const nextRise = createRiseStagger();
+
   return (
     <div className="flex flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h1 className="font-heading text-lg font-semibold">{dictionary.greeting(name)}</h1>
           {habitSummary.data && habitSummary.data.currentStreak > 0 ? (
-            <span
-              aria-label={dictionary.home.streakLabel(habitSummary.data.currentStreak)}
-              className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-accent-fg"
-            >
-              🔥 {habitSummary.data.currentStreak}
-            </span>
+            <StreakChip streak={habitSummary.data.currentStreak} />
           ) : null}
         </div>
         <div className="flex items-center gap-2">
@@ -82,15 +83,35 @@ export function Home() {
         </p>
       ) : null}
 
-      {budgetToday.data ? <BudgetHeroCard data={budgetToday.data} /> : null}
+      {budgetToday.data ? (
+        <div className="zf-rise" style={nextRise()}>
+          <BudgetHeroCard data={budgetToday.data} />
+        </div>
+      ) : null}
 
-      {insights.data?.[0] ? <InsightCard insight={insights.data[0]} /> : null}
+      {insights.data?.[0] ? (
+        <div className="zf-rise" style={nextRise()}>
+          <InsightCard insight={insights.data[0]} />
+        </div>
+      ) : null}
 
-      {upcoming.data && upcoming.data.length > 0 ? <UpcomingPaymentsCard occurrences={upcoming.data} /> : null}
+      {upcoming.data && upcoming.data.length > 0 ? (
+        <div className="zf-rise" style={nextRise()}>
+          <UpcomingPaymentsCard occurrences={upcoming.data} />
+        </div>
+      ) : null}
 
-      {activeDebts.length > 0 ? <DebtsCard debts={activeDebts} /> : null}
+      {activeDebts.length > 0 ? (
+        <div className="zf-rise" style={nextRise()}>
+          <DebtsCard debts={activeDebts} />
+        </div>
+      ) : null}
 
-      {activeDebts.length >= 2 ? <StrategyCard /> : null}
+      {activeDebts.length >= 2 ? (
+        <div className="zf-rise" style={nextRise()}>
+          <StrategyCard />
+        </div>
+      ) : null}
 
       {summary.isPending ? (
         <>
@@ -101,7 +122,7 @@ export function Home() {
         <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard>
       ) : (
         <>
-          <div className="rounded-2xl bg-raised p-4">
+          <div className="zf-rise rounded-2xl bg-raised p-4" style={nextRise()}>
             <p className="text-xs text-muted">{dictionary.home.todaySpent}</p>
             <p className="font-heading text-2xl font-semibold text-fg">
               {formatMoney(summary.data.today.total, language)}
@@ -120,28 +141,28 @@ export function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="zf-rise grid grid-cols-3 gap-2" style={nextRise()}>
             <div className="rounded-2xl bg-raised p-3 text-center">
               <p className="text-xs text-muted">{dictionary.home.monthIncome}</p>
               <p className="text-sm font-semibold text-success">
-                {formatMoney(summary.data.month.income, language)}
+                <AnimatedNumber value={summary.data.month.income} language={language} />
               </p>
             </div>
             <div className="rounded-2xl bg-raised p-3 text-center">
               <p className="text-xs text-muted">{dictionary.home.monthExpense}</p>
               <p className="text-sm font-semibold text-warn">
-                {formatMoney(summary.data.month.expense, language)}
+                <AnimatedNumber value={summary.data.month.expense} language={language} />
               </p>
             </div>
             <div className="rounded-2xl bg-raised p-3 text-center">
               <p className="text-xs text-muted">{dictionary.home.monthNet}</p>
               <p className="text-sm font-semibold text-fg">
-                {formatMoney(summary.data.month.net, language)}
+                <AnimatedNumber value={summary.data.month.net} language={language} />
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-raised p-4">
+          <div className="zf-rise rounded-2xl bg-raised p-4" style={nextRise()}>
             <p className="mb-2 text-xs text-muted">{dictionary.home.balancesTitle}</p>
             <div className="flex flex-col gap-2">
               {summary.data.balances.map((balance) => (
@@ -155,6 +176,32 @@ export function Home() {
         </>
       )}
     </div>
+  );
+}
+
+function StreakChip({ streak }: { streak: number }) {
+  const dictionary = useDictionary();
+  const previousStreak = useRef<number | null>(null);
+  const [celebrate, setCelebrate] = useState(false);
+
+  useEffect(() => {
+    if (previousStreak.current !== null && streak > previousStreak.current) {
+      setCelebrate(true);
+      hapticLightImpact();
+      const timer = window.setTimeout(() => setCelebrate(false), 300);
+      previousStreak.current = streak;
+      return () => window.clearTimeout(timer);
+    }
+    previousStreak.current = streak;
+  }, [streak]);
+
+  return (
+    <span
+      aria-label={dictionary.home.streakLabel(streak)}
+      className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-accent-fg"
+    >
+      🔥 <span className={`inline-block ${celebrate ? "zf-pop" : ""}`}>{streak}</span>
+    </span>
   );
 }
 
@@ -281,7 +328,7 @@ function DebtsCard({ debts }: { debts: Debt[] }) {
         {debts.map((debt) => {
           const paidFraction = 1 - Number(debt.outstandingPrincipal) / Math.max(Number(debt.originalAmount), 1);
           return (
-            <Link key={debt.id} to={`/debts/${debt.id}`} className="block">
+            <Link key={debt.id} to={`/debts/${debt.id}`} className="zf-press block">
               <div className="mb-1 flex items-center justify-between text-sm">
                 <span className="text-fg">{debt.name}</span>
                 <span className="font-medium text-fg">{formatMoney(debt.outstandingPrincipal, language)}</span>
@@ -352,7 +399,7 @@ function BudgetHeroCard({ data }: { data: TodayBudgetResponse }) {
 
   if (!data.hasBudget) {
     return (
-      <Link to="/plan" className="block rounded-2xl bg-raised p-4 text-center">
+      <Link to="/plan" className="zf-press block rounded-2xl bg-raised p-4 text-center">
         <p className="text-sm font-medium">{dictionary.budget.setupTitle}</p>
         <p className="mt-1 text-xs font-semibold text-accent-fg">{dictionary.budget.setupCta}</p>
       </Link>
@@ -374,7 +421,7 @@ function BudgetHeroCard({ data }: { data: TodayBudgetResponse }) {
             </p>
           ) : (
             <p className="font-heading text-2xl font-semibold text-fg">
-              {formatMoney(data.todayLeft ?? "0.00", language)}
+              <AnimatedNumber value={data.todayLeft ?? "0.00"} language={language} />
             </p>
           )}
           <p className="text-xs text-muted">

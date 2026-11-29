@@ -16,6 +16,7 @@ import { SkeletonCard } from "../components/SkeletonCard";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { createRiseStagger } from "../styles/rise";
 
 function dayKey(iso: string): string {
   const date = new Date(iso);
@@ -88,6 +89,8 @@ export function History() {
     setSearchParams({});
   }
 
+  const nextRise = createRiseStagger();
+
   return (
     <div className="flex flex-col gap-4 p-4">
       <h1 className="font-heading text-lg font-semibold">{dictionary.history.title}</h1>
@@ -114,21 +117,23 @@ export function History() {
 
       {calendar ? (
         calendar.days.length === 0 ? (
-          <EmptyStateCard>{dictionary.analytics.empty}</EmptyStateCard>
+          <EmptyStateCard art="calendar">{dictionary.analytics.empty}</EmptyStateCard>
         ) : (
-          <CalendarHeatmap
-            monthKey={month}
-            days={calendar.days}
-            selectedDate={selectedDate}
-            onSelectDate={(date) => setSelectedDate((current) => (current === date ? null : date))}
-            weekdayLabels={dictionary.analytics.calendarWeekdays}
-            language={language}
-          />
+          <div className="zf-rise" style={nextRise()}>
+            <CalendarHeatmap
+              monthKey={month}
+              days={calendar.days}
+              selectedDate={selectedDate}
+              onSelectDate={(date) => setSelectedDate((current) => (current === date ? null : date))}
+              weekdayLabels={dictionary.analytics.calendarWeekdays}
+              language={language}
+            />
+          </div>
         )
       ) : null}
 
       {selectedDate ? (
-        <div className="rounded-2xl bg-raised p-4">
+        <div className="zf-rise rounded-2xl bg-raised p-4" style={nextRise()}>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-medium">
               {new Date(`${selectedDate}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" })}
@@ -163,7 +168,10 @@ export function History() {
       ) : null}
 
       {categoryFilterId ? (
-        <div className="flex items-center justify-between rounded-full bg-raised px-3 py-2 text-xs">
+        <div
+          className="zf-rise flex items-center justify-between rounded-full bg-raised px-3 py-2 text-xs"
+          style={nextRise()}
+        >
           <span>{categoryLabel(categoryFilterId)}</span>
           <button type="button" onClick={clearFilter} className="font-semibold text-accent-fg">
             {dictionary.history.clearFilter}
@@ -178,9 +186,9 @@ export function History() {
         </div>
       ) : null}
 
-      {isError ? <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard> : null}
+      {isError ? <EmptyStateCard art="calendar">{dictionary.error.generic}</EmptyStateCard> : null}
 
-      {data && data.items.length === 0 ? <EmptyStateCard>{dictionary.history.empty}</EmptyStateCard> : null}
+      {data && data.items.length === 0 ? <EmptyStateCard art="calendar">{dictionary.history.empty}</EmptyStateCard> : null}
 
       {data
         ? groupByDay(data.items).map((group) => {

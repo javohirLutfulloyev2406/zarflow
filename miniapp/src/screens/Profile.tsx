@@ -91,14 +91,14 @@ function ProfileSections({ profile }: { profile: UserProfile }) {
         <button
           type="button"
           onClick={() => setShowHelp(true)}
-          className="rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
+          className="zf-press rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
         >
           {dictionary.profile.helpVideoLabel}
         </button>
         <button
           type="button"
           onClick={() => setShowFeedback(true)}
-          className="rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
+          className="zf-press rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
         >
           {dictionary.profile.feedbackLabel}
         </button>
@@ -456,16 +456,52 @@ function AchievementsField() {
   );
 }
 
+const ACHIEVEMENT_SEEN_KEY = "zf.ach.seen";
+
+function readSeenAchievements(): Set<string> {
+  try {
+    const raw = localStorage.getItem(ACHIEVEMENT_SEEN_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markAchievementSeen(code: string): void {
+  try {
+    const seen = readSeenAchievements();
+    seen.add(code);
+    localStorage.setItem(ACHIEVEMENT_SEEN_KEY, JSON.stringify([...seen]));
+  } catch {
+    // best-effort cache only -- private mode / disabled storage
+  }
+}
+
 function AchievementTile({ achievement }: { achievement: Achievement }) {
   const dictionary = useDictionary();
   const code: AchievementCode = achievement.code;
+  const [isNewlyUnlocked, setIsNewlyUnlocked] = useState(false);
+
+  useEffect(() => {
+    if (!achievement.unlocked || readSeenAchievements().has(code)) {
+      return;
+    }
+    markAchievementSeen(code);
+    const raf = requestAnimationFrame(() => setIsNewlyUnlocked(true));
+    return () => cancelAnimationFrame(raf);
+    // Runs once per tile mount -- unlocked achievements never re-lock, so re-checking on
+    // every render would only ever repeat the same "seen" write.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div
       className={`flex flex-col gap-1 rounded-xl p-3 text-center ${
         achievement.unlocked ? "bg-surface" : "bg-surface opacity-40"
-      }`}
+      } ${isNewlyUnlocked ? "zf-ach-glow" : ""}`}
     >
-      <span className={`text-2xl ${achievement.unlocked ? "" : "grayscale"}`}>
+      <span className={`text-2xl ${achievement.unlocked ? "" : "grayscale"} ${isNewlyUnlocked ? "zf-pop" : ""}`}>
         {achievement.unlocked ? "🏆" : "🔒"}
       </span>
       <p className={`text-xs font-medium ${achievement.unlocked ? "text-accent-fg" : "text-muted"}`}>

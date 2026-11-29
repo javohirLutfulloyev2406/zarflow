@@ -35,7 +35,7 @@ export function DebtDetail() {
   if (debtQuery.isError || !debtQuery.data) {
     return (
       <div className="flex flex-col gap-4 p-4">
-        <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard>
+        <EmptyStateCard art="card">{dictionary.error.generic}</EmptyStateCard>
       </div>
     );
   }

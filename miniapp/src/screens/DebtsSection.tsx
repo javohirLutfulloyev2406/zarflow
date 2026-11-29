@@ -38,7 +38,7 @@ export function DebtsSection() {
                 key={debt.id}
                 type="button"
                 onClick={() => navigate(`/debts/${debt.id}`)}
-                className="flex flex-col gap-2 rounded-xl bg-surface px-3 py-2 text-left"
+                className="zf-press flex flex-col gap-2 rounded-xl bg-surface px-3 py-2 text-left"
               >
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-fg">{debt.name}</p>
