@@ -5,7 +5,7 @@ import { App } from "./App";
 
 describe("App outside Telegram", () => {
   it("renders OutsideTelegramScreen instead of crashing when isTMA() is false", () => {
-    localStorage.setItem("zf.language", "uz");
+    window.localStorage.setItem("zf.language", "uz");
     render(<App />);
 
     expect(screen.getByText("ZarFlow")).toBeInTheDocument();
