@@ -1,6 +1,8 @@
 package uz.zarflow.telegram;
 
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.MessageSource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -94,6 +97,7 @@ class TelegramUpdateService {
     private final MessageSource messageSource;
     private final MoneyFormatter moneyFormatter;
     private final TelegramBotProperties properties;
+    private final String feedbackTelegramUsername;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     private final QuickInputParser parser = new QuickInputParser();
@@ -120,6 +124,7 @@ class TelegramUpdateService {
             MessageSource messageSource,
             MoneyFormatter moneyFormatter,
             TelegramBotProperties properties,
+            @Value("${feedback.telegram-username:javohir_jasurovich}") String feedbackTelegramUsername,
             PlatformTransactionManager transactionManager,
             Clock clock) {
         this.jdbcTemplate = jdbcTemplate;
@@ -143,6 +148,7 @@ class TelegramUpdateService {
         this.messageSource = messageSource;
         this.moneyFormatter = moneyFormatter;
         this.properties = properties;
+        this.feedbackTelegramUsername = feedbackTelegramUsername;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.clock = clock;
     }
@@ -191,6 +197,7 @@ class TelegramUpdateService {
             case "/start" -> replyWithAppButton(chatId, locale, "bot.start", loginResult.firstName());
             case "/app" -> replyWithAppButton(chatId, locale, "bot.app");
             case "/help" -> replyWithVideoButton(chatId, locale, "bot.help");
+            case "/feedback" -> sendFeedbackPrompt(chatId, locale);
             case "/today" -> runOnboarded(chatId, userId, locale, () -> handleToday(chatId, userId, locale));
             case "/balance" -> runOnboarded(chatId, userId, locale, () -> handleBalance(chatId, userId, locale));
             case "/undo" -> runOnboarded(chatId, userId, locale, () -> handleUndo(chatId, userId, locale));
@@ -1105,6 +1112,7 @@ class TelegramUpdateService {
                 case 'R' -> handleHumoImportP2pChoice(userId, locale, chatId, messageId, payload);
                 case 'S' -> handleHumoImportLoanPick(userId, locale, chatId, messageId, payload);
                 case 'V' -> handleHumoImportDuplicateChoice(userId, locale, chatId, messageId, payload);
+                case 'f' -> sendFeedbackPrompt(chatId, locale);
                 default -> { }
             }
         } catch (IllegalArgumentException ex) {
@@ -1404,12 +1412,16 @@ class TelegramUpdateService {
     /** Same tutorial video served by the Mini App's Profile > Help screen -- one asset, two entry points. */
     private void replyWithVideoButton(long chatId, Locale locale, String messageKey) {
         String text = messageSource.getMessage(messageKey, null, locale);
-        String buttonText = messageSource.getMessage("bot.help-video-button", null, locale);
-        InlineKeyboardButton button = InlineKeyboardButton.builder()
-                .text(buttonText)
+        InlineKeyboardButton videoButton = InlineKeyboardButton.builder()
+                .text(messageSource.getMessage("bot.help-video-button", null, locale))
                 .url(videoUrl())
                 .build();
-        InlineKeyboardMarkup markup = new InlineKeyboardMarkup(List.of(new InlineKeyboardRow(button)));
+        InlineKeyboardButton feedbackButton = InlineKeyboardButton.builder()
+                .text(messageSource.getMessage("bot.feedback-button", null, locale))
+                .callbackData("f")
+                .build();
+        InlineKeyboardMarkup markup = new InlineKeyboardMarkup(
+                List.of(new InlineKeyboardRow(videoButton), new InlineKeyboardRow(feedbackButton)));
         sendSafely(chatId, text, markup, messageKey);
     }
 
@@ -1417,6 +1429,38 @@ class TelegramUpdateService {
         String base = properties.miniAppUrl();
         String trimmed = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
         return trimmed + "/media/tutorial.mp4";
+    }
+
+    /** Opens the owner's Telegram chat with a prefilled template -- never includes any user id
+     * or personal data, just the fixed template text picked by kind and language. */
+    private void sendFeedbackPrompt(long chatId, Locale locale) {
+        String text = messageSource.getMessage("bot.feedback-prompt", null, locale);
+        boolean russian = "ru".equals(locale.getLanguage());
+        InlineKeyboardButton suggestion = InlineKeyboardButton.builder()
+                .text(messageSource.getMessage("bot.feedback-option-suggestion", null, locale))
+                .url(feedbackLink(russian
+                        ? "Привет! Моё предложение по ZarFlow:\n\n"
+                        : "Salom! ZarFlow bo'yicha taklifim:\n\n"))
+                .build();
+        InlineKeyboardButton bug = InlineKeyboardButton.builder()
+                .text(messageSource.getMessage("bot.feedback-option-bug", null, locale))
+                .url(feedbackLink(russian
+                        ? "Привет! Нашёл проблему в ZarFlow.\nГде: \nЧто произошло: \n"
+                        : "Salom! ZarFlow'da muammo topdim.\nQayerda: \nNima bo'ldi: \n"))
+                .build();
+        InlineKeyboardButton question = InlineKeyboardButton.builder()
+                .text(messageSource.getMessage("bot.feedback-option-question", null, locale))
+                .url(feedbackLink(russian
+                        ? "Привет! Вопрос по ZarFlow:\n\n"
+                        : "Salom! ZarFlow bo'yicha savolim:\n\n"))
+                .build();
+        InlineKeyboardMarkup markup = new InlineKeyboardMarkup(List.of(
+                new InlineKeyboardRow(suggestion), new InlineKeyboardRow(bug), new InlineKeyboardRow(question)));
+        sendSafely(chatId, text, markup, "bot.feedback-prompt");
+    }
+
+    private String feedbackLink(String template) {
+        return "https://t.me/" + feedbackTelegramUsername + "?text=" + URLEncoder.encode(template, StandardCharsets.UTF_8);
     }
 
     private void sendSafely(long chatId, String text, InlineKeyboardMarkup markup, String messageKey) {

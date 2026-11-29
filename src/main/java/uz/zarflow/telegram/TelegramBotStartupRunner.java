@@ -28,7 +28,8 @@ class TelegramBotStartupRunner implements ApplicationRunner {
             new BotCommand("debt", "Qarzlaringiz"),
             new BotCommand("undo", "Oxirgi yozuvni bekor qilish"),
             new BotCommand("app", "ZarFlow ilovasini ochish"),
-            new BotCommand("help", "Yordam"));
+            new BotCommand("help", "Yordam"),
+            new BotCommand("feedback", "Taklif va feedback"));
 
     private static final List<BotCommand> COMMANDS_RU = List.of(
             new BotCommand("start", "Запустить бота"),
@@ -39,7 +40,8 @@ class TelegramBotStartupRunner implements ApplicationRunner {
             new BotCommand("debt", "Ваши долги"),
             new BotCommand("undo", "Отменить последнюю запись"),
             new BotCommand("app", "Открыть приложение ZarFlow"),
-            new BotCommand("help", "Помощь"));
+            new BotCommand("help", "Помощь"),
+            new BotCommand("feedback", "Предложения и отзывы"));
 
     private static final List<BotCommand> COMMANDS_EN = List.of(
             new BotCommand("start", "Start the bot"),
@@ -50,7 +52,8 @@ class TelegramBotStartupRunner implements ApplicationRunner {
             new BotCommand("debt", "Your debts"),
             new BotCommand("undo", "Undo the last entry"),
             new BotCommand("app", "Open the ZarFlow app"),
-            new BotCommand("help", "Help"));
+            new BotCommand("help", "Help"),
+            new BotCommand("feedback", "Feedback"));
 
     private final TelegramGateway gateway;
     private final TelegramBotProperties properties;
