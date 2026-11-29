@@ -8,11 +8,13 @@ import { dismissInsight, listInsights } from "../api/insights";
 import type { AnalyticsCategoryBreakdown, AnalyticsMonthResponse, Insight, InsightCode, Language } from "../api/types";
 import { DISCRETIONARY_COLOR, ESSENTIAL_COLOR, FALLBACK_CATEGORY_COLOR } from "../analytics/colors";
 import { currentMonthKey, monthLabel, shiftMonth } from "../analytics/month";
+import { AnimatedNumber } from "../components/AnimatedNumber";
 import { EmptyStateCard } from "../components/EmptyStateCard";
 import { SkeletonCard } from "../components/SkeletonCard";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { createRiseStagger } from "../styles/rise";
 import { hapticSelectionChanged } from "../telegram/haptics";
 
 export function Analytics() {
@@ -33,6 +35,7 @@ export function Analytics() {
   }
 
   const isEmpty = data && Number(data.income) === 0 && Number(data.expense) === 0;
+  const nextRise = createRiseStagger();
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -65,19 +68,25 @@ export function Analytics() {
         </div>
       ) : null}
 
-      {isError ? <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard> : null}
+      {isError ? <EmptyStateCard art="chart">{dictionary.error.generic}</EmptyStateCard> : null}
 
-      {data && isEmpty ? <EmptyStateCard>{dictionary.analytics.empty}</EmptyStateCard> : null}
+      {data && isEmpty ? <EmptyStateCard art="chart">{dictionary.analytics.empty}</EmptyStateCard> : null}
 
       {data && !isEmpty ? (
         <>
-          <DonutCard data={data} language={language} dictionary={dictionary} />
-          <EssentialDiscretionaryCard data={data} language={language} dictionary={dictionary} />
+          <div className="zf-rise" style={nextRise()}>
+            <DonutCard data={data} language={language} dictionary={dictionary} />
+          </div>
+          <div className="zf-rise" style={nextRise()}>
+            <EssentialDiscretionaryCard data={data} language={language} dictionary={dictionary} />
+          </div>
           <CategoryList data={data} language={language} onSelect={goToCategory} />
         </>
       ) : null}
 
-      <InsightsSection />
+      <div className="zf-rise" style={nextRise()}>
+        <InsightsSection />
+      </div>
     </div>
   );
 }
@@ -163,7 +172,7 @@ function DonutCard({
   dictionary: ReturnType<typeof useDictionary>;
 }) {
   if (data.categories.length === 0) {
-    return <EmptyStateCard>{dictionary.analytics.empty}</EmptyStateCard>;
+    return <EmptyStateCard art="chart">{dictionary.analytics.empty}</EmptyStateCard>;
   }
 
   const chartData = data.categories.map((c) => ({
@@ -200,7 +209,9 @@ function DonutCard({
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xs text-muted">{dictionary.analytics.expenseLabel}</span>
-        <span className="font-heading text-base font-semibold">{formatMoney(data.expense, language)}</span>
+        <span className="font-heading text-base font-semibold">
+          <AnimatedNumber value={data.expense} language={language} />
+        </span>
       </div>
     </div>
   );

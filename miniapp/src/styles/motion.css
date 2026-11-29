@@ -1,0 +1,159 @@
+/* Shared motion primitives (docs/UI_UX_AUDIT.md polish pass). Only transform/opacity (plus SVG
+   stroke-dashoffset, handled per-component) are ever animated here -- safe on low-end Android
+   WebViews, and every class collapses to its end state under prefers-reduced-motion. */
+
+:root {
+  --zf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --zf-dur-fast: 120ms;
+  --zf-dur: 250ms;
+}
+
+@keyframes zf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zf-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zf-shimmer-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes zf-glow-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+.zf-rise {
+  animation: zf-rise var(--zf-dur) var(--zf-ease) both;
+}
+
+.zf-pop {
+  animation: zf-pop 300ms var(--zf-ease) both;
+}
+
+/* Tab-switch transition: a plain fade, distinct from the longer per-card .zf-rise entrance. */
+.zf-fade {
+  animation: zf-fade 150ms var(--zf-ease) both;
+}
+
+.zf-press {
+  transition: transform var(--zf-dur-fast) var(--zf-ease);
+}
+
+.zf-gauge-arc {
+  transition: stroke-dashoffset 800ms var(--zf-ease);
+}
+
+.zf-press:active {
+  transform: scale(0.98);
+}
+
+/* Gradient sweep implemented as a translating overlay (not background-position) so only
+   `transform` is ever animated. */
+.zf-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--zf-raised);
+}
+
+.zf-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, var(--zf-line), transparent);
+  animation: zf-shimmer-sweep 1.4s linear infinite;
+}
+
+/* One-time "newly unlocked" ring, drawn as a pseudo-element so only opacity/transform animate. */
+.zf-ach-glow {
+  position: relative;
+}
+
+.zf-ach-glow::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid var(--zf-accent);
+  opacity: 0;
+  transform: scale(0.9);
+  animation: zf-glow-ring 1.2s var(--zf-ease) both;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zf-rise,
+  .zf-pop,
+  .zf-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .zf-press {
+    transition: none;
+  }
+
+  .zf-press:active {
+    transform: none;
+  }
+
+  .zf-gauge-arc {
+    transition: none;
+  }
+
+  .zf-shimmer::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .zf-ach-glow::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

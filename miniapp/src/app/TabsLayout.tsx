@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { BottomNav } from "../components/BottomNav";
@@ -19,6 +19,7 @@ export function TabsLayout() {
   useBackButton(false);
   const dictionary = useDictionary();
   const queryClient = useQueryClient();
+  const location = useLocation();
   const [sheet, setSheet] = useState<{ editing?: Transaction } | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
 
@@ -56,7 +57,9 @@ export function TabsLayout() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
-        <Outlet context={context} />
+        <div key={location.pathname} className="zf-fade h-full">
+          <Outlet context={context} />
+        </div>
       </div>
       <BottomNav onAddClick={() => setSheet({})} />
       {sheet ? (
