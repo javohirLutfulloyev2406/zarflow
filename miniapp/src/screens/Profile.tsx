@@ -1,24 +1,19 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { EmptyStateCard } from "../components/EmptyStateCard";
+import { FormField } from "../components/FormField";
 import { SkeletonCard } from "../components/SkeletonCard";
 import { useAuth } from "../auth/AuthProvider";
 import { setAuthState } from "../auth/store";
 import { getHabitSummary } from "../api/habits";
 import { getNotificationSettings, updateNotificationSettings } from "../api/notifications";
 import { ApiError } from "../api/problemDetail";
-import type {
-  Achievement,
-  AchievementCode,
-  Language,
-  NotificationSettings,
-  ThemePreference,
-  UpdateSettingsRequest,
-  UserProfile,
-} from "../api/types";
-import { getMe, updateDisplayName, updateSettings } from "../api/users";
+import type { Achievement, AchievementCode, Language, NotificationSettings, ThemePreference, UserProfile } from "../api/types";
+import { getMe, updateDisplayName } from "../api/users";
 import { useDictionary } from "../i18n/dictionary";
+import { useLanguage } from "../i18n/useLanguage";
+import { useUpdateSettings } from "../settings/useUpdateSettings";
 import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 import { useBackButton } from "../telegram/useBackButton";
 import { FeedbackSheet } from "./FeedbackSheet";
@@ -28,7 +23,7 @@ import { useTimezoneSearch } from "./useTimezoneSearch";
 export function Profile() {
   useBackButton(true);
   const dictionary = useDictionary();
-  const { data, isPending, isError, refetch } = useQuery({
+  const { data, isPending, isError } = useQuery({
     queryKey: ["me"],
     queryFn: getMe,
   });
@@ -38,220 +33,104 @@ export function Profile() {
       <h1 className="font-heading text-lg font-semibold">{dictionary.profile.title}</h1>
       {isPending ? <SkeletonCard label="" /> : null}
       {isError ? <EmptyStateCard>{dictionary.error.generic}</EmptyStateCard> : null}
-      {data ? <ProfileForm profile={data} onReload={refetch} /> : null}
+      {data ? <ProfileSections profile={data} /> : null}
     </div>
   );
 }
 
-function ProfileForm({
-  profile,
-  onReload,
-}: {
-  profile: UserProfile;
-  onReload: () => void;
-}) {
+function SectionCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-raised p-4">
+      <p className="text-xs font-medium text-muted">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function SavedBadge({ visible }: { visible: boolean }) {
   const dictionary = useDictionary();
-  const [language, setLanguage] = useState<Language>(profile.language);
-  const [timezone, setTimezone] = useState(profile.timezone);
-  const [income, setIncome] = useState(profile.expectedMonthlyIncome ?? "");
-  const themePreference = useThemePreference();
-  const { query, setQuery, matches } = useTimezoneSearch(profile.timezone);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [message, setMessage] = useState<string | null>(null);
+  if (!visible) {
+    return null;
+  }
+  return (
+    <span role="status" aria-live="polite" className="text-xs text-success">
+      {dictionary.profile.saved} ✓
+    </span>
+  );
+}
+
+function ProfileSections({ profile }: { profile: UserProfile }) {
+  const dictionary = useDictionary();
   const [showHelp, setShowHelp] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
 
-  const mutation = useMutation({
-    mutationFn: (body: UpdateSettingsRequest) => updateSettings(body),
-    onSuccess: (updated) => {
-      setAuthState({ language: updated.language });
-      setFieldErrors({});
-      setMessage(dictionary.profile.saved);
-    },
-    onError: (err: unknown) => {
-      if (err instanceof ApiError) {
-        if (err.status === 409) {
-          setMessage(dictionary.profile.conflict);
-          onReload();
-          return;
-        }
-        const errors: Record<string, string> = {};
-        for (const fieldError of err.problem.errors ?? []) {
-          errors[fieldError.field] = fieldError.message;
-        }
-        setFieldErrors(errors);
-        setMessage(err.problem.detail ?? null);
-        return;
-      }
-      setMessage(dictionary.error.generic);
-    },
-  });
-
-  function handleSave() {
-    setMessage(null);
-    mutation.mutate({
-      language,
-      timezone,
-      expectedMonthlyIncome: income.trim() === "" ? null : income.trim(),
-      themePreference,
-    });
-  }
-
   return (
-    <div className="flex flex-col gap-4">
-      <DisplayNameField initialValue={profile.displayName ?? ""} />
-
-      <button
-        type="button"
-        onClick={() => setShowHelp(true)}
-        className="rounded-2xl bg-raised px-4 py-3 text-left text-sm font-medium text-fg"
-      >
-        {dictionary.profile.helpVideoLabel}
-      </button>
-      {showHelp ? <HelpVideoSheet onClose={() => setShowHelp(false)} /> : null}
-
-      <div>
-        <p className="text-xs text-muted">{dictionary.profile.firstName}</p>
-        <p className="text-sm">{profile.firstName}</p>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setShowFeedback(true)}
-        className="rounded-2xl bg-raised px-4 py-3 text-left text-sm font-medium text-fg"
-      >
-        {dictionary.profile.feedbackLabel}
-      </button>
-      {showFeedback ? <FeedbackSheet onClose={() => setShowFeedback(false)} /> : null}
-
-      <ThemeField profile={profile} />
-
-      <div>
-        <p className="mb-1 text-xs text-muted">{dictionary.profile.language}</p>
-        <div className="flex gap-2">
-          {(["uz", "ru", "en"] as const).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => setLanguage(lang)}
-              className={`rounded-full px-4 py-1 text-sm ${
-                language === lang ? "bg-selected text-on-selected" : "bg-raised text-muted"
-              }`}
-            >
-              {lang.toUpperCase()}
-            </button>
-          ))}
+    <>
+      <SectionCard title={dictionary.profile.sections.general}>
+        <DisplayNameField initialValue={profile.displayName ?? ""} />
+        <div>
+          <p className="text-xs text-muted">{dictionary.profile.firstName}</p>
+          <p className="text-sm">{profile.firstName}</p>
         </div>
-      </div>
+      </SectionCard>
 
-      <div>
-        <label className="mb-1 block text-xs text-muted" htmlFor="timezone-search">
-          {dictionary.profile.timezone}
-        </label>
-        <input
-          id="timezone-search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={dictionary.profile.timezoneSearchPlaceholder}
-          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
-        />
-        {query.trim() !== "" && matches.length === 0 ? (
-          <p className="mt-1 text-xs text-muted">{dictionary.profile.timezoneNoResults}</p>
-        ) : (
-          <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-raised">
-            {matches.map((zone) => (
-              <li key={zone}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTimezone(zone);
-                    setQuery(zone);
-                  }}
-                  className={`w-full px-3 py-1 text-left text-sm ${
-                    zone === timezone ? "text-accent-fg" : "text-muted"
-                  }`}
-                >
-                  {zone}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {fieldErrors.timezone ? (
-          <p className="text-xs text-warn">{fieldErrors.timezone}</p>
-        ) : null}
-      </div>
+      <SectionCard title={dictionary.profile.sections.appearance}>
+        <ThemeField />
+        <LanguageField />
+      </SectionCard>
 
-      <div>
-        <label className="mb-1 block text-xs text-muted" htmlFor="income">
-          {dictionary.profile.expectedMonthlyIncome}
-        </label>
-        <input
-          id="income"
-          type="text"
-          inputMode="decimal"
-          value={income}
-          onChange={(event) => setIncome(event.target.value)}
-          placeholder={dictionary.profile.incomePlaceholder}
-          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
-        />
-        {fieldErrors.expectedMonthlyIncome ? (
-          <p className="text-xs text-warn">{fieldErrors.expectedMonthlyIncome}</p>
-        ) : null}
-      </div>
-
-      {message ? <p className="text-sm text-success">{message}</p> : null}
-
-      <button
-        type="button"
-        onClick={handleSave}
-        disabled={mutation.isPending}
-        className="rounded-full bg-selected py-3 text-sm font-medium text-on-selected disabled:opacity-50"
-      >
-        {dictionary.profile.save}
-      </button>
+      <SectionCard title={dictionary.profile.sections.finance}>
+        <TimezoneField profile={profile} />
+        <IncomeField profile={profile} />
+      </SectionCard>
 
       <DailyReportField />
       <AchievementsField />
-    </div>
+
+      <SectionCard title={dictionary.profile.sections.help}>
+        <button
+          type="button"
+          onClick={() => setShowHelp(true)}
+          className="rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
+        >
+          {dictionary.profile.helpVideoLabel}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowFeedback(true)}
+          className="rounded-xl bg-surface px-4 py-3 text-left text-sm font-medium text-fg"
+        >
+          {dictionary.profile.feedbackLabel}
+        </button>
+      </SectionCard>
+      {showHelp ? <HelpVideoSheet onClose={() => setShowHelp(false)} /> : null}
+      {showFeedback ? <FeedbackSheet onClose={() => setShowFeedback(false)} /> : null}
+    </>
   );
 }
 
 const THEME_OPTIONS: ThemePreference[] = ["AUTO", "LIGHT", "DARK"];
 
-function ThemeField({ profile }: { profile: UserProfile }) {
+function ThemeField() {
   const dictionary = useDictionary();
   const themePreference = useThemePreference();
-  const [message, setMessage] = useState<string | null>(null);
-
-  const mutation = useMutation({ mutationFn: (body: UpdateSettingsRequest) => updateSettings(body) });
+  const settings = useUpdateSettings();
 
   function choose(next: ThemePreference) {
-    if (next === themePreference || mutation.isPending) {
+    if (next === themePreference || settings.isSaving) {
       return;
     }
     const previous = themePreference;
-    setMessage(null);
     setThemePreference(next);
-    mutation.mutate(
-      {
-        language: profile.language,
-        timezone: profile.timezone,
-        expectedMonthlyIncome: profile.expectedMonthlyIncome,
-        themePreference: next,
-      },
-      {
-        onError: (err: unknown) => {
-          setThemePreference(previous);
-          setMessage(err instanceof ApiError ? (err.problem.detail ?? dictionary.error.generic) : dictionary.error.generic);
-        },
-      },
-    );
+    settings.save({ themePreference: next }, "themePreference", () => setThemePreference(previous));
   }
 
   return (
     <div>
-      <p className="mb-1 text-xs text-muted">{dictionary.profile.themeLabel}</p>
+      <div className="mb-1 flex items-center gap-2">
+        <p className="text-xs text-muted">{dictionary.profile.themeLabel}</p>
+        <SavedBadge visible={settings.isSaved("themePreference")} />
+      </div>
       <div className="flex gap-2">
         {THEME_OPTIONS.map((option) => (
           <button
@@ -259,15 +138,195 @@ function ThemeField({ profile }: { profile: UserProfile }) {
             type="button"
             onClick={() => choose(option)}
             className={`rounded-full px-4 py-1 text-sm ${
-              themePreference === option ? "bg-selected text-on-selected" : "bg-raised text-muted"
+              themePreference === option ? "bg-selected text-on-selected" : "bg-surface text-muted"
             }`}
           >
             {dictionary.profile.themeOption[option]}
           </button>
         ))}
       </div>
-      {message ? <p className="mt-1 text-xs text-warn">{message}</p> : null}
+      {settings.error ? (
+        <p role="alert" className="mt-1 text-xs text-warn">
+          {settings.error}
+        </p>
+      ) : null}
     </div>
+  );
+}
+
+const LANGUAGES: Language[] = ["uz", "ru", "en"];
+
+function LanguageField() {
+  const dictionary = useDictionary();
+  const language = useLanguage();
+  const settings = useUpdateSettings();
+
+  function choose(next: Language) {
+    if (next === language || settings.isSaving) {
+      return;
+    }
+    const previous = language;
+    setAuthState({ language: next });
+    settings.save({ language: next }, "language", () => setAuthState({ language: previous }));
+  }
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center gap-2">
+        <p className="text-xs text-muted">{dictionary.profile.language}</p>
+        <SavedBadge visible={settings.isSaved("language")} />
+      </div>
+      <div className="flex gap-2">
+        {LANGUAGES.map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            onClick={() => choose(lang)}
+            className={`rounded-full px-4 py-1 text-sm ${
+              language === lang ? "bg-selected text-on-selected" : "bg-surface text-muted"
+            }`}
+          >
+            {lang.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      {settings.error ? (
+        <p role="alert" className="mt-1 text-xs text-warn">
+          {settings.error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function TimezoneField({ profile }: { profile: UserProfile }) {
+  const dictionary = useDictionary();
+  const settings = useUpdateSettings();
+  const { query, setQuery, matches } = useTimezoneSearch(profile.timezone);
+
+  function choose(zone: string) {
+    setQuery(zone);
+    if (zone === profile.timezone) {
+      return;
+    }
+    settings.save({ timezone: zone }, "timezone");
+  }
+
+  return (
+    <div>
+      <FormField
+        label={
+          <span className="flex items-center gap-2">
+            <span>{dictionary.profile.timezone}</span>
+            <SavedBadge visible={settings.isSaved("timezone")} />
+          </span>
+        }
+        error={settings.error ?? undefined}
+      >
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={dictionary.profile.timezoneSearchPlaceholder}
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
+        />
+      </FormField>
+      {query.trim() !== "" && matches.length === 0 ? (
+        <p className="mt-1 text-xs text-muted">{dictionary.profile.timezoneNoResults}</p>
+      ) : (
+        <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-surface">
+          {matches.map((zone) => (
+            <li key={zone}>
+              <button
+                type="button"
+                onClick={() => choose(zone)}
+                className={`w-full px-3 py-1 text-left text-sm ${
+                  zone === profile.timezone ? "text-accent-fg" : "text-muted"
+                }`}
+              >
+                {zone}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const INCOME_PATTERN = /^\d+(\.\d{1,2})?$/;
+
+function IncomeField({ profile }: { profile: UserProfile }) {
+  const dictionary = useDictionary();
+  const settings = useUpdateSettings();
+  const [value, setValue] = useState(profile.expectedMonthlyIncome ?? "");
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const valueRef = useRef(value);
+  const baselineRef = useRef(profile.expectedMonthlyIncome ?? "");
+
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    baselineRef.current = profile.expectedMonthlyIncome ?? "";
+  }, [profile.expectedMonthlyIncome]);
+
+  function flush() {
+    const trimmed = valueRef.current.trim();
+    if (trimmed === baselineRef.current.trim()) {
+      setValidationError(null);
+      return;
+    }
+    if (trimmed !== "" && !INCOME_PATTERN.test(trimmed)) {
+      setValidationError(dictionary.validation.incomeInvalid);
+      return;
+    }
+    setValidationError(null);
+    baselineRef.current = trimmed;
+    settings.save({ expectedMonthlyIncome: trimmed === "" ? null : trimmed }, "expectedMonthlyIncome");
+  }
+
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState === "hidden") {
+        flush();
+      }
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      flush();
+    };
+    // Runs once: `flush` always reads the latest value/baseline via refs, so it stays
+    // correct on unmount even though this effect itself never re-subscribes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <FormField
+      label={
+        <span className="flex items-center gap-2">
+          <span>{dictionary.profile.expectedMonthlyIncome}</span>
+          <SavedBadge visible={settings.isSaved("expectedMonthlyIncome")} />
+        </span>
+      }
+      error={validationError ?? settings.error ?? undefined}
+    >
+      <input
+        type="text"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={flush}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.currentTarget.blur();
+          }
+        }}
+        placeholder={dictionary.profile.incomePlaceholder}
+        className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
+      />
+    </FormField>
   );
 }
 
@@ -448,7 +507,7 @@ function DisplayNameField({ initialValue }: { initialValue: string }) {
           onChange={(event) => setValue(event.target.value)}
           placeholder={dictionary.profile.displayNamePlaceholder}
           maxLength={50}
-          className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
+          className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-fg"
         />
         <button
           type="button"

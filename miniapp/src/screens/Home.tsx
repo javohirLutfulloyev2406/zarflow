@@ -8,16 +8,8 @@ import { listCategories } from "../api/categories";
 import { getDebtStrategy, listDebts } from "../api/debts";
 import { listUpcomingOccurrences } from "../api/recurring";
 import { getTodayAndMonth } from "../api/summary";
-import { getMe, updateSettings } from "../api/users";
-import type {
-  Debt,
-  Insight,
-  Language,
-  TodayBudgetResponse,
-  UpcomingOccurrence,
-  UpdateSettingsRequest,
-  UserProfile,
-} from "../api/types";
+import { getMe } from "../api/users";
+import type { Debt, Insight, Language, TodayBudgetResponse, UpcomingOccurrence, UserProfile } from "../api/types";
 import { todayKey } from "../analytics/month";
 import { categoryName } from "../categories/categoryName";
 import { SemicircleGauge } from "../budget/SemicircleGauge";
@@ -29,6 +21,7 @@ import { setAuthState } from "../auth/store";
 import { useDictionary } from "../i18n/dictionary";
 import { useLanguage } from "../i18n/useLanguage";
 import { formatMoney } from "../money/formatMoney";
+import { useUpdateSettings } from "../settings/useUpdateSettings";
 import { useResolvedTheme } from "../telegram/theme";
 import { setThemePreference, useThemePreference } from "../telegram/themePreference";
 
@@ -47,6 +40,7 @@ export function Home() {
   const insights = useQuery({ queryKey: ["insights"], queryFn: listInsights });
   const debtsQuery = useQuery({ queryKey: ["debts"], queryFn: listDebts });
   const activeDebts = (debtsQuery.data ?? []).filter((d) => d.status === "ACTIVE");
+  const settings = useUpdateSettings();
 
   function categoryLabel(categoryId: string | null): string {
     const category = categories.find((c) => c.id === categoryId);
@@ -69,7 +63,7 @@ export function Home() {
           ) : null}
         </div>
         <div className="flex items-center gap-2">
-          <HeaderQuickControls profile={me.data} />
+          <HeaderQuickControls profile={me.data} settings={settings} />
           <Link
             to="/profile"
             aria-label="Profile"
@@ -81,6 +75,12 @@ export function Home() {
           </Link>
         </div>
       </header>
+
+      {settings.error ? (
+        <p role="alert" className="text-sm text-warn">
+          {settings.error}
+        </p>
+      ) : null}
 
       {budgetToday.data ? <BudgetHeroCard data={budgetToday.data} /> : null}
 
@@ -160,33 +160,24 @@ export function Home() {
 
 const LANGUAGE_CYCLE: Record<Language, Language> = { uz: "ru", ru: "en", en: "uz" };
 
-function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) {
+function HeaderQuickControls({
+  profile,
+  settings,
+}: {
+  profile: UserProfile | undefined;
+  settings: ReturnType<typeof useUpdateSettings>;
+}) {
   const dictionary = useDictionary();
   const language = useLanguage();
   const themePreference = useThemePreference();
   const resolvedTheme = useResolvedTheme(themePreference);
-  const mutation = useMutation({ mutationFn: (body: UpdateSettingsRequest) => updateSettings(body) });
-
-  function saveSettings(overrides: Partial<UpdateSettingsRequest>, revert: () => void) {
-    if (!profile) return;
-    mutation.mutate(
-      {
-        language: profile.language,
-        timezone: profile.timezone,
-        expectedMonthlyIncome: profile.expectedMonthlyIncome,
-        themePreference: profile.themePreference,
-        ...overrides,
-      },
-      { onError: revert },
-    );
-  }
 
   function toggleTheme() {
     if (!profile) return;
     const previous = themePreference;
     const next = resolvedTheme === "dark" ? "LIGHT" : "DARK";
     setThemePreference(next);
-    saveSettings({ themePreference: next }, () => setThemePreference(previous));
+    settings.save({ themePreference: next }, "themePreference", () => setThemePreference(previous));
   }
 
   function cycleLanguage() {
@@ -194,7 +185,7 @@ function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) 
     const previous = language;
     const next = LANGUAGE_CYCLE[language];
     setAuthState({ language: next });
-    saveSettings({ language: next }, () => setAuthState({ language: previous }));
+    settings.save({ language: next }, "language", () => setAuthState({ language: previous }));
   }
 
   return (
