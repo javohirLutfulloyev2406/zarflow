@@ -98,6 +98,7 @@ class TelegramUpdateService {
     private final MoneyFormatter moneyFormatter;
     private final TelegramBotProperties properties;
     private final String feedbackTelegramUsername;
+    private final BroadcastService broadcastService;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     private final QuickInputParser parser = new QuickInputParser();
@@ -125,6 +126,7 @@ class TelegramUpdateService {
             MoneyFormatter moneyFormatter,
             TelegramBotProperties properties,
             @Value("${feedback.telegram-username:javohir_jasurovich}") String feedbackTelegramUsername,
+            BroadcastService broadcastService,
             PlatformTransactionManager transactionManager,
             Clock clock) {
         this.jdbcTemplate = jdbcTemplate;
@@ -149,6 +151,7 @@ class TelegramUpdateService {
         this.moneyFormatter = moneyFormatter;
         this.properties = properties;
         this.feedbackTelegramUsername = feedbackTelegramUsername;
+        this.broadcastService = broadcastService;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.clock = clock;
     }
@@ -198,6 +201,8 @@ class TelegramUpdateService {
             case "/app" -> replyWithAppButton(chatId, locale, "bot.app");
             case "/help" -> replyWithVideoButton(chatId, locale, "bot.help");
             case "/feedback" -> sendFeedbackPrompt(chatId, locale);
+            case "/broadcast_test" -> broadcastService.handleTest(chatId, from.getId(), loginResult.language());
+            case "/broadcast_status" -> broadcastService.handleStatus(chatId, from.getId());
             case "/today" -> runOnboarded(chatId, userId, locale, () -> handleToday(chatId, userId, locale));
             case "/balance" -> runOnboarded(chatId, userId, locale, () -> handleBalance(chatId, userId, locale));
             case "/undo" -> runOnboarded(chatId, userId, locale, () -> handleUndo(chatId, userId, locale));

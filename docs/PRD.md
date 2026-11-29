@@ -781,3 +781,6 @@ Qoidalar: kuniga ko'pi bilan 1 ta insight xabari botda; qolganlari Mini App'da. 
    2026-11-29
    Feedback entry points (Mini App Profile + bot /feedback) opening owner's Telegram chat with prefilled template
    Owner request
+   2026-11-29
+   Scheduled launch broadcast (teaser 07:07, announcement 09:09, Asia/Tashkent)
+   Owner request; announce 4 new features
