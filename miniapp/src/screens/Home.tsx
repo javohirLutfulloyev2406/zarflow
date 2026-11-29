@@ -161,6 +161,7 @@ export function Home() {
 const LANGUAGE_CYCLE: Record<Language, Language> = { uz: "ru", ru: "en", en: "uz" };
 
 function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) {
+  const dictionary = useDictionary();
   const language = useLanguage();
   const themePreference = useThemePreference();
   const resolvedTheme = useResolvedTheme(themePreference);
@@ -201,7 +202,7 @@ function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) 
       <button
         type="button"
         onClick={cycleLanguage}
-        aria-label="Change language"
+        aria-label={dictionary.home.changeLanguage}
         className="flex h-8 min-w-8 items-center justify-center rounded-full bg-raised px-2 text-xs font-semibold text-muted"
       >
         {language.toUpperCase()}
@@ -209,7 +210,7 @@ function HeaderQuickControls({ profile }: { profile: UserProfile | undefined }) 
       <button
         type="button"
         onClick={toggleTheme}
-        aria-label="Toggle theme"
+        aria-label={dictionary.home.toggleTheme}
         className="flex h-8 w-8 items-center justify-center rounded-full bg-raised text-muted"
       >
         {resolvedTheme === "dark" ? <SunIcon width={16} height={16} /> : <MoonIcon width={16} height={16} />}

@@ -24,12 +24,15 @@ export interface Dictionary {
     monthNet: string;
     balancesTitle: string;
     streakLabel: (days: number) => string;
+    changeLanguage: string;
+    toggleTheme: string;
   };
   nav: {
     home: string;
     history: string;
     analytics: string;
     plan: string;
+    addEntry: string;
   };
   placeholders: {
     plan: string;
@@ -56,6 +59,8 @@ export interface Dictionary {
     clearFilter: string;
     dayDetailEmpty: string;
     closeDayDetail: string;
+    previousMonth: string;
+    nextMonth: string;
   };
   accountTypes: Record<AccountType, string>;
   onboarding: {
@@ -115,6 +120,7 @@ export interface Dictionary {
     feedbackBugHint: string;
     feedbackQuestion: string;
     feedbackQuestionHint: string;
+    timezoneNoResults: string;
   };
   namePrompt: {
     title: string;
@@ -127,6 +133,8 @@ export interface Dictionary {
     dailyReportTimeLabel: string;
     weeklyReportLabel: string;
     monthlyReportLabel: string;
+    on: string;
+    off: string;
   };
   insights: {
     sectionTitle: string;
@@ -219,6 +227,7 @@ export interface Dictionary {
     paymentDayLabel: string;
     interestMethodFieldLabel: string;
     save: string;
+    edit: string;
     manualScheduleButton: string;
     manualScheduleTitle: string;
     manualScheduleAddRow: string;
@@ -256,6 +265,10 @@ export interface Dictionary {
     generic: string;
     retry: string;
   };
+  outsideTelegram: {
+    subtitle: string;
+    openBot: string;
+  };
 }
 
 const uz: Dictionary = {
@@ -272,12 +285,15 @@ const uz: Dictionary = {
     monthNet: "Sof",
     balancesTitle: "Hisoblar",
     streakLabel: (days) => `${days} kun ketma-ket`,
+    changeLanguage: "Tilni almashtirish",
+    toggleTheme: "Mavzuni almashtirish",
   },
   nav: {
     home: "Asosiy",
     history: "Tarix",
     analytics: "Analitika",
     plan: "Reja",
+    addEntry: "Yangi yozuv qo'shish",
   },
   placeholders: {
     plan: "Byudjet va rejalashtirish tez orada shu yerda ko'rinadi.",
@@ -304,6 +320,8 @@ const uz: Dictionary = {
     clearFilter: "Filtrni tozalash",
     dayDetailEmpty: "Bu kunda yozuvlar yo'q.",
     closeDayDetail: "Yopish",
+    previousMonth: "Oldingi oy",
+    nextMonth: "Keyingi oy",
   },
   accountTypes: {
     CASH: "Naqd pul",
@@ -369,6 +387,7 @@ const uz: Dictionary = {
     feedbackBugHint: "Nimadir kutilganidek ishlamayaptimi?",
     feedbackQuestion: "Savol",
     feedbackQuestionHint: "Biror narsa tushunarsiz bo'ldimi?",
+    timezoneNoResults: "Hech narsa topilmadi",
   },
   namePrompt: {
     title: "Sizni ilovada qanday ism bilan chaqiramiz?",
@@ -381,6 +400,8 @@ const uz: Dictionary = {
     dailyReportTimeLabel: "Vaqti",
     weeklyReportLabel: "Haftalik hisobot (yakshanba kuni)",
     monthlyReportLabel: "Oylik hisobot (oy boshida)",
+    on: "Yoqiq",
+    off: "O'chiq",
   },
   insights: {
     sectionTitle: "Maslahatlar",
@@ -492,6 +513,7 @@ const uz: Dictionary = {
     paymentDayLabel: "To'lov kuni",
     interestMethodFieldLabel: "Foiz hisoblash usuli",
     save: "Saqlash",
+    edit: "Tahrirlash",
     manualScheduleButton: "Bank jadvalini kiritish",
     manualScheduleTitle: "Jadvalni qo'lda kiriting",
     manualScheduleAddRow: "+ Qator qo'shish",
@@ -529,6 +551,10 @@ const uz: Dictionary = {
     generic: "Kutilmagan xatolik yuz berdi. Ilovani qayta ochib ko'ring.",
     retry: "Qayta urinish",
   },
+  outsideTelegram: {
+    subtitle: "Ilovani Telegram orqali oching.",
+    openBot: "Botni ochish",
+  },
 };
 
 const ru: Dictionary = {
@@ -545,12 +571,15 @@ const ru: Dictionary = {
     monthNet: "Чистыми",
     balancesTitle: "Счета",
     streakLabel: (days) => `${days} дней подряд`,
+    changeLanguage: "Сменить язык",
+    toggleTheme: "Сменить тему",
   },
   nav: {
     home: "Главная",
     history: "История",
     analytics: "Аналитика",
     plan: "План",
+    addEntry: "Добавить запись",
   },
   placeholders: {
     plan: "Бюджет и планирование скоро появятся здесь.",
@@ -577,6 +606,8 @@ const ru: Dictionary = {
     clearFilter: "Очистить фильтр",
     dayDetailEmpty: "В этот день нет записей.",
     closeDayDetail: "Закрыть",
+    previousMonth: "Предыдущий месяц",
+    nextMonth: "Следующий месяц",
   },
   accountTypes: {
     CASH: "Наличные",
@@ -642,6 +673,7 @@ const ru: Dictionary = {
     feedbackBugHint: "Что-то работает не так, как ожидалось?",
     feedbackQuestion: "Вопрос",
     feedbackQuestionHint: "Что-то осталось непонятным?",
+    timezoneNoResults: "Ничего не найдено",
   },
   namePrompt: {
     title: "Как вас называть в приложении?",
@@ -654,6 +686,8 @@ const ru: Dictionary = {
     dailyReportTimeLabel: "Время",
     weeklyReportLabel: "Недельный отчёт (по воскресеньям)",
     monthlyReportLabel: "Месячный отчёт (в начале месяца)",
+    on: "Вкл",
+    off: "Выкл",
   },
   insights: {
     sectionTitle: "Советы",
@@ -765,6 +799,7 @@ const ru: Dictionary = {
     paymentDayLabel: "День платежа",
     interestMethodFieldLabel: "Способ расчёта процентов",
     save: "Сохранить",
+    edit: "Изменить",
     manualScheduleButton: "Ввести график банка",
     manualScheduleTitle: "Ввести график вручную",
     manualScheduleAddRow: "+ Добавить строку",
@@ -802,6 +837,10 @@ const ru: Dictionary = {
     generic: "Произошла непредвиденная ошибка. Откройте приложение ещё раз.",
     retry: "Повторить попытку",
   },
+  outsideTelegram: {
+    subtitle: "Откройте приложение через Telegram.",
+    openBot: "Открыть бота",
+  },
 };
 
 const en: Dictionary = {
@@ -818,12 +857,15 @@ const en: Dictionary = {
     monthNet: "Net",
     balancesTitle: "Accounts",
     streakLabel: (days) => `${days}-day streak`,
+    changeLanguage: "Change language",
+    toggleTheme: "Toggle theme",
   },
   nav: {
     home: "Home",
     history: "History",
     analytics: "Analytics",
     plan: "Plan",
+    addEntry: "Add entry",
   },
   placeholders: {
     plan: "Budgeting and planning will appear here soon.",
@@ -850,6 +892,8 @@ const en: Dictionary = {
     clearFilter: "Clear filter",
     dayDetailEmpty: "No entries on this day.",
     closeDayDetail: "Close",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
   },
   accountTypes: {
     CASH: "Cash",
@@ -915,6 +959,7 @@ const en: Dictionary = {
     feedbackBugHint: "Something not working as expected?",
     feedbackQuestion: "Question",
     feedbackQuestionHint: "Something unclear?",
+    timezoneNoResults: "No results",
   },
   namePrompt: {
     title: "What should we call you in the app?",
@@ -927,6 +972,8 @@ const en: Dictionary = {
     dailyReportTimeLabel: "Time",
     weeklyReportLabel: "Weekly report (on Sundays)",
     monthlyReportLabel: "Monthly report (start of month)",
+    on: "ON",
+    off: "OFF",
   },
   insights: {
     sectionTitle: "Insights",
@@ -1038,6 +1085,7 @@ const en: Dictionary = {
     paymentDayLabel: "Payment day",
     interestMethodFieldLabel: "Interest method",
     save: "Save",
+    edit: "Edit",
     manualScheduleButton: "Enter bank schedule",
     manualScheduleTitle: "Enter the schedule manually",
     manualScheduleAddRow: "+ Add row",
@@ -1075,11 +1123,20 @@ const en: Dictionary = {
     generic: "An unexpected error occurred. Please reopen the app.",
     retry: "Retry",
   },
+  outsideTelegram: {
+    subtitle: "Open the app through Telegram.",
+    openBot: "Open the bot",
+  },
 };
 
 const dictionaries: Record<Language, Dictionary> = { uz, ru, en };
 
 export function useDictionary(): Dictionary {
   const language = useLanguage();
+  return dictionaries[language];
+}
+
+/** Non-hook lookup for screens rendered before auth state exists (e.g. OutsideTelegramScreen). */
+export function getDictionary(language: Language): Dictionary {
   return dictionaries[language];
 }

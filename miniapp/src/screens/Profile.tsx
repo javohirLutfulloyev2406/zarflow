@@ -155,24 +155,28 @@ function ProfileForm({
           placeholder={dictionary.profile.timezoneSearchPlaceholder}
           className="w-full rounded-lg bg-raised px-3 py-2 text-sm text-fg"
         />
-        <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-raised">
-          {matches.map((zone) => (
-            <li key={zone}>
-              <button
-                type="button"
-                onClick={() => {
-                  setTimezone(zone);
-                  setQuery(zone);
-                }}
-                className={`w-full px-3 py-1 text-left text-sm ${
-                  zone === timezone ? "text-accent-fg" : "text-muted"
-                }`}
-              >
-                {zone}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {query.trim() !== "" && matches.length === 0 ? (
+          <p className="mt-1 text-xs text-muted">{dictionary.profile.timezoneNoResults}</p>
+        ) : (
+          <ul className="mt-1 max-h-32 overflow-y-auto rounded-lg bg-raised">
+            {matches.map((zone) => (
+              <li key={zone}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTimezone(zone);
+                    setQuery(zone);
+                  }}
+                  className={`w-full px-3 py-1 text-left text-sm ${
+                    zone === timezone ? "text-accent-fg" : "text-muted"
+                  }`}
+                >
+                  {zone}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {fieldErrors.timezone ? (
           <p className="text-xs text-warn">{fieldErrors.timezone}</p>
         ) : null}
@@ -321,7 +325,7 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
           }}
           className={`rounded-full px-4 py-1 text-xs ${enabled ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
-          {enabled ? "ON" : "OFF"}
+          {enabled ? dictionary.notifications.on : dictionary.notifications.off}
         </button>
       </div>
       <div className="flex items-center justify-between">
@@ -351,7 +355,7 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
           }}
           className={`rounded-full px-4 py-1 text-xs ${weeklyReport ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
-          {weeklyReport ? "ON" : "OFF"}
+          {weeklyReport ? dictionary.notifications.on : dictionary.notifications.off}
         </button>
       </div>
       <div className="flex items-center justify-between">
@@ -365,7 +369,7 @@ function DailyReportForm({ initial }: { initial: NotificationSettings }) {
           }}
           className={`rounded-full px-4 py-1 text-xs ${monthlyReport ? "bg-selected text-on-selected" : "bg-surface text-muted"}`}
         >
-          {monthlyReport ? "ON" : "OFF"}
+          {monthlyReport ? dictionary.notifications.on : dictionary.notifications.off}
         </button>
       </div>
       {message ? <p className="text-xs text-success">{message}</p> : null}

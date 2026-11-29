@@ -30,7 +30,7 @@ export function BottomNav({ onAddClick }: { onAddClick: () => void }) {
             hapticSelectionChanged();
             onAddClick();
           }}
-          aria-label="+"
+          aria-label={dictionary.nav.addEntry}
           className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-2xl font-bold text-on-accent shadow-lg"
         >
           +
