@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -33,8 +34,9 @@ class BroadcastService {
 
     private static final Logger log = LoggerFactory.getLogger(BroadcastService.class);
     private static final ZoneId TASHKENT = ZoneId.of("Asia/Tashkent");
-    private static final Duration TEASER_GRACE = Duration.ofMinutes(90);
+    private static final Duration TEASER_CUTOFF_BEFORE_ANNOUNCE = Duration.ofMinutes(10);
     private static final Duration ANNOUNCE_GRACE = Duration.ofHours(6);
+    private static final DateTimeFormatter ANNOUNCE_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final long PACE_MILLIS = 50; // ~20 messages/s
     private static final int ANNOUNCE_CAPTION_MAX = 1024;
 
@@ -72,9 +74,9 @@ class BroadcastService {
         if (announceDueOrSent) {
             markSkippedUnlessSent("teaser");
         } else {
-            processBroadcast("teaser", teaserAt, TEASER_GRACE, now);
+            processBroadcast("teaser", teaserAt, announceAt.minus(TEASER_CUTOFF_BEFORE_ANNOUNCE), now);
         }
-        processBroadcast("announce", announceAt, ANNOUNCE_GRACE, now);
+        processBroadcast("announce", announceAt, announceAt.plus(ANNOUNCE_GRACE), now);
     }
 
     /** Owner-only: sends both messages to the owner, in the owner's own language. Writes
@@ -108,7 +110,7 @@ class BroadcastService {
         return ownerId != null && senderTelegramId != null && ownerId.equals(senderTelegramId);
     }
 
-    private void processBroadcast(String key, Instant scheduledAt, Duration grace, Instant now) {
+    private void processBroadcast(String key, Instant scheduledAt, Instant deadline, Instant now) {
         String status = statusOf(key);
         if (status == null || "SENT".equals(status) || "SKIPPED".equals(status)) {
             return;
@@ -116,7 +118,7 @@ class BroadcastService {
         if (now.isBefore(scheduledAt)) {
             return;
         }
-        if (now.isAfter(scheduledAt.plus(grace))) {
+        if (now.isAfter(deadline)) {
             markSkipped(key);
             log.warn("Broadcast skipped: key={} reason=past-grace", key);
             return;
@@ -161,10 +163,11 @@ class BroadcastService {
     }
 
     private BroadcastSendResult sendOne(String key, long chatId, String language) {
+        String announceTime = properties.announceAt().format(ANNOUNCE_TIME_FORMAT);
         if ("teaser".equals(key)) {
-            return gateway.sendBroadcastMessage(chatId, BroadcastMessages.teaser(language), null);
+            return gateway.sendBroadcastMessage(chatId, BroadcastMessages.teaser(language, announceTime), null);
         }
-        String text = BroadcastMessages.announce(language);
+        String text = BroadcastMessages.announce(language, announceTime);
         InlineKeyboardButton button = InlineKeyboardButton.builder()
                 .text(BroadcastMessages.announceButtonLabel(language))
                 .webApp(new WebAppInfo(telegramBotProperties.miniAppUrl()))

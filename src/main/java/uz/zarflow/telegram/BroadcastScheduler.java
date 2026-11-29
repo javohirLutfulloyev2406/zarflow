@@ -23,7 +23,7 @@ class BroadcastScheduler {
         this.eventPublisher = eventPublisher;
     }
 
-    @Scheduled(fixedDelay = 30_000)
+    @Scheduled(fixedDelay = 30_000, initialDelay = 5_000)
     @SchedulerLock(name = "broadcastScheduler", lockAtMostFor = "PT30M", lockAtLeastFor = "PT5S")
     void tick() {
         try {
